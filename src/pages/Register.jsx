@@ -1,21 +1,26 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Droplets, UserPlus } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import Footer from '../components/Footer';
 
 export default function Register() {
   const { signUp } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const initialRole = ['user', 'hospital', 'bank'].includes(searchParams.get('role'))
+    ? searchParams.get('role')
+    : 'user';
 
+  const [role, setRole] = useState(initialRole);
   const [form, setForm] = useState({
     name: '',
     email: '',
-    password: '',
-    role: 'user',
-    phone: '',
+    phone: '+91 ',
     city: '',
     address: '',
+    password: '',
   });
+  const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -30,12 +35,12 @@ export default function Register() {
     setMessage('');
     setSubmitting(true);
     try {
-      const data = await signUp(form);
+      const data = await signUp({ ...form, role });
       if (data?.session) {
-        navigate(`/${form.role}`, { replace: true });
+        navigate(`/${role}`, { replace: true });
       } else {
         setMessage(
-          'Account created! Please check your email to verify your account, then sign in.'
+          'Account created! Please confirm your email in Supabase (or disable Confirm Email for testing), then sign in.'
         );
       }
     } catch (err) {
@@ -46,111 +51,202 @@ export default function Register() {
   }
 
   return (
-    <main className="container auth-page">
-      <div className="auth-card auth-card-wide">
-        <Link to="/" className="brand-link">
-          <Droplets size={22} className="icon-inline" />
-          <span>BloodSync</span>
+    <>
+      <nav className="navbar">
+        <Link to="/" className="navbar-brand">
+          <div className="logo">🩸</div>
+          BloodSync
         </Link>
-        <h2>Create an account</h2>
-        <p className="muted-sm">Join as a Donor, Hospital, or Blood Bank.</p>
+        <div className="navbar-actions">
+          <Link to="/" className="nav-btn nav-btn-ghost">
+            ← Home
+          </Link>
+        </div>
+      </nav>
 
-        {error && <div className="alert error">{error}</div>}
-        {message && <div className="alert success">{message}</div>}
+      <div className="auth-wrapper">
+        <div className="auth-layout animate-in">
+          <aside className="auth-aside" style={{ minHeight: 620 }}>
+            <div className="auth-aside-brand">
+              <span>🩸</span> BloodSync
+            </div>
+            <div className="auth-aside-copy">
+              <h2>Join the people keeping care in motion.</h2>
+              <p>
+                Create your BloodSync account and become part of a connected community
+                built around timely blood support.
+              </p>
+            </div>
+            <div className="auth-aside-note">
+              <strong>1 account</strong>
+              <span>One place to donate, request, and manage care.</span>
+            </div>
+          </aside>
 
-        <form onSubmit={handleSubmit} className="form">
-          <div className="form-row">
-            <label>
-              Full Name / Center Name
-              <input
-                type="text"
-                required
-                value={form.name}
-                onChange={(e) => updateField('name', e.target.value)}
-                placeholder="e.g. Vansh Patel"
-              />
-            </label>
+          <div className="auth-card">
+            <div className="auth-header">
+              <h1>Create Account</h1>
+              <p>Join BloodSync and save lives</p>
+            </div>
 
-            <label>
-              Role
-              <select
-                value={form.role}
-                onChange={(e) => updateField('role', e.target.value)}
+            <div
+              className={`role-tabs ${role === 'hospital' ? 'is-hospital' : ''} ${
+                role === 'bank' ? 'is-bank' : ''
+              }`}
+            >
+              <button
+                type="button"
+                className={`role-tab ${role === 'user' ? 'active' : ''}`}
+                onClick={() => setRole('user')}
               >
-                <option value="user">Donor / User</option>
-                <option value="hospital">Hospital</option>
-                <option value="bank">Blood Bank</option>
-              </select>
-            </label>
+                👤 User
+              </button>
+              <button
+                type="button"
+                className={`role-tab ${role === 'hospital' ? 'active' : ''}`}
+                onClick={() => setRole('hospital')}
+              >
+                🚑 Hospital
+              </button>
+              <button
+                type="button"
+                className={`role-tab ${role === 'bank' ? 'active' : ''}`}
+                onClick={() => setRole('bank')}
+              >
+                🏥 Blood Bank
+              </button>
+            </div>
+
+            <div className="auth-body">
+              {error && (
+                <div className="error-msg" role="alert">
+                  {error}
+                </div>
+              )}
+              {message && (
+                <div
+                  className="error-msg"
+                  style={{
+                    background: 'var(--success-bg)',
+                    color: 'var(--success)',
+                    borderColor: 'var(--success-border)',
+                  }}
+                >
+                  {message}
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit}>
+                <div className="form-group">
+                  <label className="form-label">
+                    {role === 'bank'
+                      ? 'Blood Bank Name'
+                      : role === 'hospital'
+                      ? 'Hospital Name'
+                      : 'Full Name'}
+                  </label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    placeholder={
+                      role === 'user' ? 'Enter your name' : 'Enter center name'
+                    }
+                    value={form.name}
+                    onChange={(e) => updateField('name', e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Email</label>
+                  <input
+                    type="email"
+                    className="form-input"
+                    placeholder="you@example.com"
+                    value={form.email}
+                    onChange={(e) => updateField('email', e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Phone</label>
+                  <input
+                    type="tel"
+                    className="form-input"
+                    placeholder="+91 9876543210"
+                    value={form.phone}
+                    onChange={(e) => updateField('phone', e.target.value)}
+                    required
+                  />
+                </div>
+
+                {(role === 'hospital' || role === 'bank') && (
+                  <>
+                    <div className="form-group">
+                      <label className="form-label">City</label>
+                      <input
+                        type="text"
+                        className="form-input"
+                        placeholder="e.g. Ahmedabad"
+                        value={form.city}
+                        onChange={(e) => updateField('city', e.target.value)}
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label">Full Address</label>
+                      <input
+                        type="text"
+                        className="form-input"
+                        placeholder="Enter full address"
+                        value={form.address}
+                        onChange={(e) => updateField('address', e.target.value)}
+                      />
+                    </div>
+                  </>
+                )}
+
+                <div className="form-group">
+                  <label className="form-label">Password</label>
+                  <div className="password-wrapper">
+                    <input
+                      type={showPass ? 'text' : 'password'}
+                      className="form-input"
+                      placeholder="Min 6 characters"
+                      minLength={6}
+                      value={form.password}
+                      onChange={(e) => updateField('password', e.target.value)}
+                      required
+                    />
+                    <button
+                      type="button"
+                      className="password-toggle"
+                      onClick={() => setShowPass((p) => !p)}
+                    >
+                      {showPass ? '🙈' : '👁️'}
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={submitting}
+                >
+                  {submitting ? 'Creating account...' : 'Create Account'}
+                </button>
+              </form>
+            </div>
+
+            <div className="auth-footer">
+              Already have an account?{' '}
+              <Link to={`/login?role=${role}`}>Sign In</Link>
+            </div>
           </div>
-
-          <div className="form-row">
-            <label>
-              Email
-              <input
-                type="email"
-                required
-                value={form.email}
-                onChange={(e) => updateField('email', e.target.value)}
-                placeholder="you@example.com"
-              />
-            </label>
-
-            <label>
-              Phone
-              <input
-                type="tel"
-                value={form.phone}
-                onChange={(e) => updateField('phone', e.target.value)}
-                placeholder="+91 9876543210"
-              />
-            </label>
-          </div>
-
-          <div className="form-row">
-            <label>
-              City
-              <input
-                type="text"
-                value={form.city}
-                onChange={(e) => updateField('city', e.target.value)}
-                placeholder="Ahmedabad"
-              />
-            </label>
-
-            <label>
-              Password
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={form.password}
-                onChange={(e) => updateField('password', e.target.value)}
-                placeholder="Min 6 characters"
-              />
-            </label>
-          </div>
-
-          <label>
-            Address
-            <input
-              type="text"
-              value={form.address}
-              onChange={(e) => updateField('address', e.target.value)}
-              placeholder="Street / Area"
-            />
-          </label>
-
-          <button type="submit" className="btn primary" disabled={submitting}>
-            <UserPlus size={16} />
-            <span>{submitting ? 'Creating account...' : 'Create Account'}</span>
-          </button>
-        </form>
-
-        <p className="auth-switch">
-          Already have an account? <Link to="/login">Sign in</Link>
-        </p>
+        </div>
       </div>
-    </main>
+
+      <Footer />
+    </>
   );
 }
