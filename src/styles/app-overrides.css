@@ -2442,6 +2442,122 @@ body:has(.auth-layout) {
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
 }
 
+/* ===== Unslop Auth Pages (Login, Register, Forgot/Reset Password) ===== */
+.auth-wrapper {
+  background: #f4f7fb !important;
+  padding: 40px 24px !important;
+}
+
+.auth-layout {
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important;
+  background: #ffffff !important;
+}
+
+.auth-aside {
+  background: linear-gradient(155deg, #1e3a8a 0%, #1d4ed8 62%, #2563eb 100%) !important;
+  color: #ffffff !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.auth-aside::before,
+.auth-aside::after {
+  display: none !important;
+}
+
+.auth-aside-brand span {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-radius: 8px !important;
+}
+
+.auth-aside-copy h2 {
+  font-family: 'Inter', sans-serif !important;
+  font-weight: 600 !important;
+  font-size: clamp(1.75rem, 3vw, 2.3rem) !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.025em !important;
+  color: #ffffff !important;
+}
+
+.auth-aside-copy p {
+  color: rgba(255, 255, 255, 0.86) !important;
+}
+
+.auth-header h1 {
+  font-family: 'Inter', sans-serif !important;
+  font-weight: 600 !important;
+  font-size: 1.5rem !important;
+  letter-spacing: -0.02em !important;
+  color: #0f172a !important;
+}
+
+.auth-header p {
+  color: #64748b !important;
+}
+
+.auth-layout .role-tabs {
+  border-radius: 8px !important;
+  background: #f1f5f9 !important;
+  border: 1px solid #e2e8f0 !important;
+  padding: 4px !important;
+  box-shadow: none !important;
+}
+
+.auth-layout .role-tabs::before {
+  display: none !important;
+}
+
+.auth-layout .role-tab {
+  border-radius: 6px !important;
+  color: #475569 !important;
+  font-weight: 500 !important;
+  font-size: 0.84rem !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.auth-layout .role-tab.active {
+  background: #ffffff !important;
+  color: #1d4ed8 !important;
+  border: 1px solid #dbeafe !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+}
+
+.auth-layout .form-label {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 0.84rem !important;
+  font-weight: 500 !important;
+  color: #334155 !important;
+}
+
+.auth-layout .form-input {
+  border-radius: 8px !important;
+  height: 44px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+
+.auth-layout .form-input:focus {
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
+}
+
+.auth-footer a {
+  color: #2563eb !important;
+}
+
+.navbar .nav-btn-ghost {
+  border-radius: 8px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #ffffff !important;
+  color: #334155 !important;
+  box-shadow: none !important;
+}
+
 /* Global Skeleton Shimmer Loading */
 @keyframes bs-shimmer {
   0% { background-position: 200% 0; }
