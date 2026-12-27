@@ -62,6 +62,10 @@ export default function Register() {
     e.preventDefault();
     setError('');
     setMessage('');
+    if (!form.email.trim().toLowerCase().endsWith('@gmail.com')) {
+      setError('Only @gmail.com email addresses are allowed to register.');
+      return;
+    }
     const rl = checkRateLimit('register', { maxAttempts: 4, windowMs: 60_000 });
     if (!rl.allowed) {
       setError(`Too many signup attempts. Please wait ${rl.retryAfterSec}s.`);
