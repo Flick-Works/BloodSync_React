@@ -65,8 +65,10 @@ export default function Certificate() {
       });
 
   const centerName = donation.center_name || 'Ahmedabad Red Cross Blood Centre';
-  const donorName = donation.name || 'Voluntary Blood Donor';
+  const donorName = (donation.name || 'Voluntary Blood Donor').toUpperCase();
   const certId = formatCertId(donation.id);
+  const verifyUrl = `${window.location.origin}${window.location.pathname}#/verify?id=${encodeURIComponent(certId)}`;
+  const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodeURIComponent(verifyUrl)}`;
 
   return (
     <div className="cert-page">
@@ -85,67 +87,136 @@ export default function Certificate() {
         </button>
       </div>
 
-      <article className="cert-v2-outer">
-        <div className="cert-v2-inner">
-          <div className="cert-corner tl" />
-          <div className="cert-corner tr" />
-          <div className="cert-corner bl" />
-          <div className="cert-corner br" />
+      <article className="cert3-sheet">
+        {/* Corner crimson & gold diagonal ribbons */}
+        <div className="cert3-corner cert3-tl" />
+        <div className="cert3-corner cert3-tr" />
+        <div className="cert3-corner cert3-bl" />
+        <div className="cert3-corner cert3-br" />
 
-          <header className="cert-v2-head">
-            <div className="cert-v2-brand">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="#9c3444" aria-hidden="true">
-                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+        <div className="cert3-border-outer">
+          <div className="cert3-border-inner">
+            {/* Faint center watermark */}
+            <svg className="cert3-watermark" viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#8b1420" strokeWidth="5" opacity="0.06" />
+              <path d="M50 22l18 22a22 22 0 1 1-36 0z" fill="#8b1420" opacity="0.06" />
+            </svg>
+
+            {/* Top Header */}
+            <header className="cert3-head">
+              <div className="cert3-brand">
+                <svg width="46" height="46" viewBox="0 0 64 64" aria-hidden="true">
+                  <circle cx="32" cy="32" r="24" fill="none" stroke="#8b1420" strokeWidth="3.5" strokeDasharray="110 22" />
+                  <path d="M51 16l5 8-9 1z" fill="#8b1420" />
+                  <path d="M13 48l-5-8 9-1z" fill="#8b1420" />
+                  <path d="M32 16c6 8 11 14 11 20a11 11 0 1 1-22 0c0-6 5-12 11-20z" fill="#8b1420" />
+                  <path d="M27 36a6 6 0 0 0 4 6" stroke="#fff" strokeWidth="2.2" fill="none" strokeLinecap="round" opacity="0.85" />
+                </svg>
+                <div>
+                  <div className="cert3-wordmark">
+                    <span className="red">Blood</span>
+                    <span className="slate">Sync</span>
+                  </div>
+                  <div className="cert3-org-sub">
+                    NATIONAL BLOOD<br />COORDINATION NETWORK
+                  </div>
+                </div>
+              </div>
+
+              <div className="cert3-id-group">
+                <div className="cert3-id-pill">
+                  <span>CERTIFICATE ID:</span>
+                  <strong>{certId}</strong>
+                </div>
+                <div className="cert3-medallion" aria-hidden="true">
+                  <svg width="72" height="72" viewBox="0 0 100 100">
+                    <defs>
+                      <linearGradient id="bsGold" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stopColor="#f5e1a4" />
+                        <stop offset="50%" stopColor="#d4af37" />
+                        <stop offset="100%" stopColor="#9c7322" />
+                      </linearGradient>
+                    </defs>
+                    <circle cx="50" cy="50" r="46" fill="url(#bsGold)" stroke="#7a5815" strokeWidth="2" />
+                    <circle cx="50" cy="50" r="36" fill="none" stroke="#7a5815" strokeWidth="1" strokeDasharray="3 2" />
+                    <path d="M50 28c7 9 12 15 12 22a12 12 0 1 1-24 0c0-7 5-13 12-22z" fill="#8a6216" opacity="0.55" />
+                    <text x="50" y="21" textAnchor="middle" fontSize="8" fontWeight="700" fill="#4a3307">BLOODSYNC</text>
+                    <text x="50" y="83" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#4a3307">VERIFIED</text>
+                  </svg>
+                </div>
+              </div>
+            </header>
+
+            {/* Rosette & Flourish */}
+            <div className="cert3-rosette">
+              <span className="cert3-flourish" />
+              <svg width="46" height="54" viewBox="0 0 46 54" aria-hidden="true">
+                <path d="M16 32l-4 20 11-6 11 6-4-20z" fill="#c9a23b" />
+                <circle cx="23" cy="21" r="16" fill="#e5c86b" stroke="#9c7322" strokeWidth="1.5" />
+                <path d="M23 11c4 5 7 9 7 13a7 7 0 1 1-14 0c0-4 3-8 7-13z" fill="#9c7322" opacity="0.7" />
               </svg>
-              <span>BloodSync</span>
+              <span className="cert3-flourish" />
             </div>
-            <div className="cert-v2-subtitle">National Blood Coordination Network</div>
-          </header>
 
-          <div className="cert-v2-body">
-            <h1 className="cert-v2-title">Certificate of Appreciation</h1>
-            <p className="cert-v2-sub">Voluntary Blood Donation</p>
+            {/* Center Content */}
+            <div className="cert3-body">
+              <h1 className="cert3-title-top">CERTIFICATE OF</h1>
+              <h2 className="cert3-title-main">VOLUNTARY BLOOD DONATION</h2>
 
-            <p className="cert-v2-presented">This certificate is proudly presented to</p>
-            <div className="cert-v2-name">{donorName}</div>
+              <p className="cert3-presented">This certifies that</p>
+              <div className="cert3-donor">{donorName}</div>
+              <p className="cert3-role">Registered Voluntary Donor</p>
 
-            <p className="cert-v2-desc">
-              in sincere recognition of donating{' '}
-              <strong>
-                {donation.units || 1} unit{Number(donation.units || 1) > 1 ? 's' : ''} of{' '}
-                <span className="cert-v2-bt">{donation.blood_type}</span>
-              </strong>{' '}
-              blood on <strong>{issueDate}</strong> at{' '}
-              <strong>{centerName}</strong>.
-            </p>
-            <p className="cert-v2-quote">
-              Your generosity helps save lives and strengthens community healthcare.
-            </p>
+              <p className="cert3-desc">
+                has voluntarily donated{' '}
+                <strong>
+                  {donation.units || 1} unit{Number(donation.units || 1) > 1 ? 's' : ''} of{' '}
+                  {donation.blood_type}
+                </strong>{' '}
+                whole blood on <strong>{issueDate}</strong> at
+              </p>
+
+              <div className="cert3-center-ribbon">{centerName}</div>
+
+              <p className="cert3-note">
+                Your contribution directly supports emergency care and hospital transfusions.
+                <br />
+                Thank you for being a lifesaver.
+              </p>
+            </div>
+
+            {/* Footer Signatures, Verified Seal & QR */}
+            <footer className="cert3-foot">
+              <div className="cert3-sign">
+                <div className="cert3-sig-text">Dr. A. Mehta</div>
+                <div className="cert3-sig-line" />
+                <strong>Medical Officer</strong>
+                <span>{centerName}</span>
+              </div>
+
+              <div className="cert3-mid">
+                <div className="cert3-verified-badge" aria-label="Verified Record">
+                  <svg width="68" height="68" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="45" fill="#4f7c3c" stroke="#d4af37" strokeWidth="4" />
+                    <circle cx="50" cy="50" r="35" fill="none" stroke="#dce7c8" strokeWidth="1" strokeDasharray="3 2" />
+                    <path d="M33 52l11 11 23-24" fill="none" stroke="#f5e1a4" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </div>
+                <div className="cert3-qr-box">
+                  <img src={qrSrc} alt={`Verify ${certId}`} width="64" height="64" />
+                  <span>Scan to Verify<br />Authenticity</span>
+                </div>
+              </div>
+
+              <div className="cert3-sign">
+                <div className="cert3-sig-text">S. Nair</div>
+                <div className="cert3-sig-line" />
+                <strong>Authorized Signatory</strong>
+                <span>BloodSync National Network</span>
+                <small className="cert3-date">Date Issued: {issueDate}</small>
+              </div>
+            </footer>
           </div>
-
-          <footer className="cert-v2-foot">
-            <div className="cert-v2-sign">
-              <div className="cert-v2-sign-line" />
-              <strong>Authorized Medical Officer</strong>
-              <span>{centerName}</span>
-            </div>
-
-            <div className="cert-v2-seal" aria-label="Verified seal">
-              <svg width="84" height="84" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="44" fill="none" stroke="#b88d53" strokeWidth="2.5" />
-                <circle cx="50" cy="50" r="37" fill="none" stroke="#b88d53" strokeWidth="1" strokeDasharray="3 2" />
-                <path d="M50 28l6 12 13 2-9.5 9 2.3 13L50 58l-11.8 6 2.3-13-9.5-9 13-2z" fill="#b88d53" opacity="0.22" />
-                <text x="50" y="48" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#1e3a8a" fontFamily="Inter, sans-serif">VERIFIED</text>
-                <text x="50" y="60" textAnchor="middle" fontSize="8" fontWeight="600" fill="#9c3444" fontFamily="Inter, sans-serif">DONOR</text>
-              </svg>
-            </div>
-
-            <div className="cert-v2-sign">
-              <div className="cert-v2-sign-line" />
-              <strong>Certificate ID</strong>
-              <span className="cert-v2-id">{certId}</span>
-            </div>
-          </footer>
         </div>
       </article>
     </div>
