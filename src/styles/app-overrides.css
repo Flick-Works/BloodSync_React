@@ -1306,6 +1306,110 @@ body:has(.auth-layout) {
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
 }
 
+/* ===== Generic Neutral UI: No Pills, No Red, Larger Controls ===== */
+.us-shell {
+  background: #f8fafc !important;
+}
+
+.us-brand-mark {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+  border-radius: 8px !important;
+}
+
+.us-side-item {
+  height: 42px !important;
+  font-size: 0.92rem !important;
+  border-radius: 8px !important;
+  color: #334155 !important;
+}
+
+.us-side-item.is-active {
+  background: #0f172a !important;
+  color: #ffffff !important;
+  border-color: #0f172a !important;
+}
+
+.us-field input,
+.us-field select,
+.form-input {
+  height: 46px !important;
+  border-radius: 8px !important;
+  font-size: 0.95rem !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+.us-field input:focus,
+.us-field select:focus,
+.form-input:focus {
+  border-color: #0f172a !important;
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08) !important;
+}
+
+.us-btn-primary,
+.nav-btn-primary,
+.btn-primary {
+  height: 48px !important;
+  padding: 0 22px !important;
+  font-size: 0.96rem !important;
+  font-weight: 600 !important;
+  border-radius: 8px !important;
+  background: #0f172a !important;
+  border: 1px solid #0f172a !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+.us-btn-primary:hover,
+.nav-btn-primary:hover,
+.btn-primary:hover {
+  background: #1e293b !important;
+  border-color: #1e293b !important;
+}
+
+.us-btn-outline,
+.us-btn-sm,
+.nav-btn,
+.btn,
+.demo-pill,
+.bloodsync-footer-pill {
+  border-radius: 8px !important;
+}
+
+.us-btn-outline,
+.us-btn-sm {
+  height: 38px !important;
+  padding: 0 14px !important;
+  font-size: 0.88rem !important;
+}
+
+.us-signature-card {
+  background: #0f172a !important;
+  border: 1px solid #0f172a !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+.us-type-chip.is-exact,
+.us-badge-urgent,
+.us-stock-cell.is-low {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+  border-radius: 6px !important;
+}
+
+.us-inline-link,
+.bloodsync-footer a {
+  color: #0f172a !important;
+  text-decoration: underline !important;
+}
+
+.us-panel {
+  border-radius: 10px !important;
+}
+
 /* Global Skeleton Shimmer Loading */
 @keyframes bs-shimmer {
   0% { background-position: 200% 0; }
