@@ -213,24 +213,17 @@ export default function Certificate() {
                 </svg>
               </div>
 
-              <div className="cert3-mid">
-                <div className="cert3-verified-badge" aria-label="Verified Record">
-                  <svg width="68" height="68" viewBox="0 0 100 100">
-                    <circle cx="50" cy="50" r="45" fill="#4f7c3c" stroke="#d4af37" strokeWidth="4" />
-                    <circle cx="50" cy="50" r="35" fill="none" stroke="#dce7c8" strokeWidth="1" strokeDasharray="3 2" />
-                    <path d="M33 52l11 11 23-24" fill="none" stroke="#f5e1a4" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </div>
-                <div className="cert3-qr-box">
-                  <img src={qrSrc} alt={`Verify ${certId}`} width="64" height="64" />
-                  <span>Scan to Verify<br />Authenticity</span>
-                </div>
+              <div className="cert3-verified-badge" aria-label="Verified Record">
+                <svg width="76" height="76" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="45" fill="#4f7c3c" stroke="#d4af37" strokeWidth="4" />
+                  <circle cx="50" cy="50" r="35" fill="none" stroke="#dce7c8" strokeWidth="1" strokeDasharray="3 2" />
+                  <path d="M33 52l11 11 23-24" fill="none" stroke="#f5e1a4" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
               </div>
 
-              <div className="cert3-meta-box">
-                <div><span>Issue Date</span><strong>{issueDate}</strong></div>
-                <div><span>Certificate ID</span><strong>{certId}</strong></div>
-                <div><span>Record Status</span><strong className="ok">VERIFIED</strong></div>
+              <div className="cert3-qr-box">
+                <img src={qrSrc} alt={`Verify ${certId}`} width="82" height="82" />
+                <span>Scan to Verify<br />Authenticity</span>
               </div>
             </footer>
           </div>
