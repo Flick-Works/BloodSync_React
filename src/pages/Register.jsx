@@ -1,14 +1,28 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import {
+  Droplet,
+  Heart,
+  Building2,
+  Activity,
+  Eye,
+  EyeOff,
+} from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { checkRateLimit, sanitizeText } from '../lib/security';
 import Footer from '../components/Footer';
+
+const ROLES = [
+  { id: 'user', label: 'Donor', icon: Heart },
+  { id: 'hospital', label: 'Hospital', icon: Building2 },
+  { id: 'bank', label: 'Blood bank', icon: Activity },
+];
 
 export default function Register() {
   const { signUp } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const initialRole = ['user', 'hospital', 'bank'].includes(searchParams.get('role'))
+  const initialRole = ROLES.some((r) => r.id === searchParams.get('role'))
     ? searchParams.get('role')
     : 'user';
 
@@ -67,7 +81,7 @@ export default function Register() {
         navigate(`/${role}`, { replace: true });
       } else {
         setMessage(
-          'Account created! Please confirm your email in Supabase (or disable Confirm Email for testing), then sign in.'
+          'Account created. Please confirm your email in Supabase (or disable Confirm Email for testing), then sign in.'
         );
       }
     } catch (err) {
@@ -78,223 +92,175 @@ export default function Register() {
   }
 
   return (
-    <>
-      <nav className="navbar">
-        <Link to="/" className="navbar-brand">
-          <div className="logo">🩸</div>
-          BloodSync
-        </Link>
-        <div className="navbar-actions">
-          <Link to="/" className="nav-btn nav-btn-ghost">
-            ← Home
+    <div className="lp-shell">
+      <header className="lp-header">
+        <div className="lp-header-inner">
+          <Link to="/" className="lp-brand">
+            <span className="us-brand-mark">
+              <Droplet size={16} strokeWidth={1.75} />
+            </span>
+            <span>BloodSync</span>
           </Link>
+          <nav className="lp-nav">
+            <Link to="/" className="lp-nav-link">Home</Link>
+            <Link to="/centers" className="lp-nav-link">Find centers</Link>
+            <Link to={`/login?role=${role}`} className="lp-btn-outline" style={{ height: 38 }}>
+              Sign in
+            </Link>
+          </nav>
         </div>
-      </nav>
+      </header>
 
-      <div className="auth-wrapper">
-        <div className="auth-layout animate-in">
-          <aside className="auth-aside" style={{ minHeight: 620 }}>
-            <div className="auth-aside-brand">
-              <span>🩸</span> BloodSync
-            </div>
-            <div className="auth-aside-copy">
-              <h2>Join the people keeping care in motion.</h2>
-              <p>
-                Create your BloodSync account and become part of a connected community
-                built around timely blood support.
-              </p>
-            </div>
-            <div className="auth-aside-note">
-              <strong>1 account</strong>
-              <span>One place to donate, request, and manage care.</span>
-            </div>
-          </aside>
+      <main className="au-main">
+        <div className="au-card au-card-wide">
+          <div className="au-head">
+            <h1>Create your account</h1>
+            <p>Join BloodSync as a donor, hospital, or blood bank.</p>
+          </div>
 
-          <div className="auth-card">
-            <div className="auth-header">
-              <h1>Create Account</h1>
-              <p>Join BloodSync and save lives</p>
-            </div>
-
-            <div
-              className={`role-tabs ${role === 'hospital' ? 'is-hospital' : ''} ${
-                role === 'bank' ? 'is-bank' : ''
-              }`}
-            >
-              <button
-                type="button"
-                className={`role-tab ${role === 'user' ? 'active' : ''}`}
-                onClick={() => setRole('user')}
-              >
-                👤 User
-              </button>
-              <button
-                type="button"
-                className={`role-tab ${role === 'hospital' ? 'active' : ''}`}
-                onClick={() => setRole('hospital')}
-              >
-                🚑 Hospital
-              </button>
-              <button
-                type="button"
-                className={`role-tab ${role === 'bank' ? 'active' : ''}`}
-                onClick={() => setRole('bank')}
-              >
-                🏥 Blood Bank
-              </button>
-            </div>
-
-            <div className="auth-body">
-              {error && (
-                <div className="error-msg" role="alert">
-                  {error}
-                </div>
-              )}
-              {message && (
-                <div
-                  className="error-msg"
-                  style={{
-                    background: 'var(--success-bg)',
-                    color: 'var(--success)',
-                    borderColor: 'var(--success-border)',
-                  }}
+          <div className="au-roles" role="tablist">
+            {ROLES.map((r) => {
+              const Icon = r.icon;
+              return (
+                <button
+                  key={r.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={role === r.id}
+                  className={`au-role-btn ${role === r.id ? 'is-active' : ''}`}
+                  onClick={() => setRole(r.id)}
                 >
-                  {message}
-                </div>
-              )}
+                  <Icon size={15} strokeWidth={1.6} />
+                  <span>{r.label}</span>
+                </button>
+              );
+            })}
+          </div>
 
-              <form onSubmit={handleSubmit}>
-                <div className="form-group">
-                  <label className="form-label">
-                    {role === 'bank'
-                      ? 'Blood Bank Name'
-                      : role === 'hospital'
-                      ? 'Hospital Name'
-                      : 'Full Name'}
-                  </label>
+          {error && <div className="au-alert is-error">{error}</div>}
+          {message && <div className="au-alert is-success">{message}</div>}
+
+          <form onSubmit={handleSubmit} className="au-form">
+            <div className="au-row-2">
+              <label className="au-field">
+                <span>
+                  {role === 'bank'
+                    ? 'Blood bank name'
+                    : role === 'hospital'
+                    ? 'Hospital name'
+                    : 'Full name'}
+                </span>
+                <input
+                  type="text"
+                  placeholder={role === 'user' ? 'Enter your name' : 'Enter center name'}
+                  value={form.name}
+                  onChange={(e) => updateField('name', e.target.value)}
+                  required
+                />
+              </label>
+
+              <label className="au-field">
+                <span>Email address</span>
+                <input
+                  type="email"
+                  placeholder="you@example.com"
+                  value={form.email}
+                  onChange={(e) => updateField('email', e.target.value)}
+                  required
+                />
+              </label>
+            </div>
+
+            <div className="au-row-2">
+              <label className="au-field">
+                <span>Phone number</span>
+                <input
+                  type="tel"
+                  placeholder="+91 9876543210"
+                  value={form.phone}
+                  onChange={(e) => updateField('phone', e.target.value)}
+                  required
+                />
+              </label>
+
+              {role === 'user' ? (
+                <label className="au-field">
+                  <span>Date of birth</span>
+                  <input
+                    type="date"
+                    max={new Date().toISOString().slice(0, 10)}
+                    value={form.date_of_birth}
+                    onChange={(e) => updateField('date_of_birth', e.target.value)}
+                  />
+                  {computedAge !== null && (
+                    <small className="au-age">
+                      Age {computedAge}{' '}
+                      {computedAge < 18 ? '· Must be 18+ to donate' : '· Eligible'}
+                    </small>
+                  )}
+                </label>
+              ) : (
+                <label className="au-field">
+                  <span>City</span>
                   <input
                     type="text"
-                    className="form-input"
-                    placeholder={
-                      role === 'user' ? 'Enter your name' : 'Enter center name'
-                    }
-                    value={form.name}
-                    onChange={(e) => updateField('name', e.target.value)}
-                    required
+                    placeholder="e.g. Ahmedabad"
+                    value={form.city}
+                    onChange={(e) => updateField('city', e.target.value)}
                   />
-                </div>
+                </label>
+              )}
+            </div>
 
-                <div className="form-group">
-                  <label className="form-label">Email</label>
-                  <input
-                    type="email"
-                    className="form-input"
-                    placeholder="you@example.com"
-                    value={form.email}
-                    onChange={(e) => updateField('email', e.target.value)}
-                    required
-                  />
-                </div>
+            {role !== 'user' && (
+              <label className="au-field">
+                <span>Full address</span>
+                <input
+                  type="text"
+                  placeholder="Street, area, landmark"
+                  value={form.address}
+                  onChange={(e) => updateField('address', e.target.value)}
+                />
+              </label>
+            )}
 
-                <div className="form-group">
-                  <label className="form-label">Phone</label>
-                  <input
-                    type="tel"
-                    className="form-input"
-                    placeholder="+91 9876543210"
-                    value={form.phone}
-                    onChange={(e) => updateField('phone', e.target.value)}
-                    required
-                  />
-                </div>
-
-                {role === 'user' && (
-                  <div className="form-group">
-                    <label className="form-label">Date of Birth</label>
-                    <input
-                      type="date"
-                      className="form-input"
-                      max={new Date().toISOString().slice(0, 10)}
-                      value={form.date_of_birth}
-                      onChange={(e) => updateField('date_of_birth', e.target.value)}
-                    />
-                    {computedAge !== null && (
-                      <div className="age-preview">
-                        Age: {computedAge}{' '}
-                        {computedAge < 18
-                          ? '(Note: Donors must be 18+ to donate)'
-                          : '· Eligible donor age ✓'}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {(role === 'hospital' || role === 'bank') && (
-                  <>
-                    <div className="form-group">
-                      <label className="form-label">City</label>
-                      <input
-                        type="text"
-                        className="form-input"
-                        placeholder="e.g. Ahmedabad"
-                        value={form.city}
-                        onChange={(e) => updateField('city', e.target.value)}
-                      />
-                    </div>
-                    <div className="form-group">
-                      <label className="form-label">Full Address</label>
-                      <input
-                        type="text"
-                        className="form-input"
-                        placeholder="Enter full address"
-                        value={form.address}
-                        onChange={(e) => updateField('address', e.target.value)}
-                      />
-                    </div>
-                  </>
-                )}
-
-                <div className="form-group">
-                  <label className="form-label">Password</label>
-                  <div className="password-wrapper">
-                    <input
-                      type={showPass ? 'text' : 'password'}
-                      className="form-input"
-                      placeholder="Min 6 characters"
-                      minLength={6}
-                      value={form.password}
-                      onChange={(e) => updateField('password', e.target.value)}
-                      required
-                    />
-                    <button
-                      type="button"
-                      className="password-toggle"
-                      onClick={() => setShowPass((p) => !p)}
-                    >
-                      {showPass ? '🙈' : '👁️'}
-                    </button>
-                  </div>
-                </div>
-
+            <label className="au-field">
+              <span>Password</span>
+              <div className="au-pass-wrap">
+                <input
+                  type={showPass ? 'text' : 'password'}
+                  placeholder="Minimum 6 characters"
+                  minLength={6}
+                  value={form.password}
+                  onChange={(e) => updateField('password', e.target.value)}
+                  required
+                />
                 <button
-                  type="submit"
-                  className="btn btn-primary"
-                  disabled={submitting}
+                  type="button"
+                  className="au-pass-toggle"
+                  onClick={() => setShowPass((p) => !p)}
+                  aria-label="Toggle password visibility"
                 >
-                  {submitting ? 'Creating account...' : 'Create Account'}
+                  {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
-              </form>
-            </div>
+              </div>
+            </label>
 
-            <div className="auth-footer">
-              Already have an account?{' '}
-              <Link to={`/login?role=${role}`}>Sign In</Link>
-            </div>
-          </div>
+            <button type="submit" className="lp-btn-primary lp-btn-lg au-submit" disabled={submitting}>
+              {submitting ? 'Creating account...' : 'Create account'}
+            </button>
+          </form>
+
+          <p className="au-foot">
+            Already have an account?{' '}
+            <Link to={`/login?role=${role}`} className="au-link">
+              Sign in
+            </Link>
+          </p>
         </div>
-      </div>
+      </main>
 
       <Footer />
-    </>
+    </div>
   );
 }

@@ -1,26 +1,29 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import {
+  Droplet,
+  Heart,
+  Building2,
+  Activity,
+  Eye,
+  EyeOff,
+} from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { checkRateLimit } from '../lib/security';
 import Footer from '../components/Footer';
 
-const ROLE_NAMES = {
-  user: '👤 User',
-  hospital: '🚑 Hospital',
-  bank: '🏥 Blood Bank',
-};
-const ROLE_ACCOUNT_NAMES = {
-  user: 'donor',
-  hospital: 'hospital',
-  bank: 'blood bank',
-};
+const ROLES = [
+  { id: 'user', label: 'Donor', icon: Heart },
+  { id: 'hospital', label: 'Hospital', icon: Building2 },
+  { id: 'bank', label: 'Blood bank', icon: Activity },
+];
 
 export default function Login() {
   const { signIn, isSupabaseConfigured } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const fixedRole = searchParams.get('role');
-  const hasFixedRole = fixedRole && Boolean(ROLE_NAMES[fixedRole]);
+  const hasFixedRole = ROLES.some((r) => r.id === fixedRole);
 
   const [role, setRole] = useState(hasFixedRole ? fixedRole : 'user');
   const [email, setEmail] = useState('');
@@ -34,7 +37,7 @@ export default function Login() {
     setError('');
     const rl = checkRateLimit('login', { maxAttempts: 5, windowMs: 60_000 });
     if (!rl.allowed) {
-      setError(`Too many login attempts. Please wait ${rl.retryAfterSec}s and try again.`);
+      setError(`Too many login attempts. Please wait ${rl.retryAfterSec}s.`);
       return;
     }
     setSubmitting(true);
@@ -57,201 +60,128 @@ export default function Login() {
   }
 
   return (
-    <>
-      <nav className="navbar">
-        <Link to="/" className="navbar-brand">
-          <div className="logo">🩸</div>
-          BloodSync
-        </Link>
-        <div className="navbar-actions">
-          <Link to="/" className="nav-btn nav-btn-ghost">
-            ← Home
+    <div className="lp-shell">
+      <header className="lp-header">
+        <div className="lp-header-inner">
+          <Link to="/" className="lp-brand">
+            <span className="us-brand-mark">
+              <Droplet size={16} strokeWidth={1.75} />
+            </span>
+            <span>BloodSync</span>
           </Link>
+          <nav className="lp-nav">
+            <Link to="/" className="lp-nav-link">Home</Link>
+            <Link to="/centers" className="lp-nav-link">Find centers</Link>
+            <Link to={`/register?role=${role}`} className="lp-btn-outline" style={{ height: 38 }}>
+              Create account
+            </Link>
+          </nav>
         </div>
-      </nav>
+      </header>
 
-      <div className="auth-wrapper">
-        <div className="auth-layout animate-in">
-          <aside className="auth-aside">
-            <div className="auth-aside-brand">
-              <span>🩸</span> BloodSync
-            </div>
-            <div className="auth-aside-copy">
-              <h2>Every drop creates a second chance.</h2>
-              <p>
-                Access your BloodSync workspace and help keep donors, hospitals, and
-                blood banks connected.
-              </p>
-            </div>
-            <div className="auth-aside-note">
-              <strong>24/7</strong>
-              <span>Connected care for every urgent moment.</span>
-            </div>
-          </aside>
+      <main className="au-main">
+        <div className="au-card">
+          <div className="au-head">
+            <h1>Sign in to BloodSync</h1>
+            <p>Access your donor, hospital, or blood bank workspace.</p>
+          </div>
 
-          <div className="auth-card">
-            <div className="auth-header">
-              <h1>
-                {role === 'user' && !hasFixedRole
-                  ? 'Welcome Back'
-                  : `${ROLE_NAMES[role]} Sign In`}
-              </h1>
-              <p>Sign in to your {ROLE_ACCOUNT_NAMES[role]} account</p>
-            </div>
-
-            {!hasFixedRole && (
-              <div
-                className={`role-tabs ${role === 'hospital' ? 'is-hospital' : ''} ${
-                  role === 'bank' ? 'is-bank' : ''
-                }`}
-              >
+          <div className="au-roles" role="tablist">
+            {ROLES.map((r) => {
+              const Icon = r.icon;
+              return (
                 <button
+                  key={r.id}
                   type="button"
-                  className={`role-tab ${role === 'user' ? 'active' : ''}`}
-                  aria-pressed={role === 'user'}
-                  onClick={() => setRole('user')}
+                  role="tab"
+                  aria-selected={role === r.id}
+                  className={`au-role-btn ${role === r.id ? 'is-active' : ''}`}
+                  onClick={() => setRole(r.id)}
                 >
-                  👤 User
+                  <Icon size={15} strokeWidth={1.6} />
+                  <span>{r.label}</span>
                 </button>
+              );
+            })}
+          </div>
+
+          {!isSupabaseConfigured && (
+            <div className="au-alert is-error">
+              Supabase is not configured. Check your <code>.env</code> file.
+            </div>
+          )}
+          {error && <div className="au-alert is-error">{error}</div>}
+
+          <form onSubmit={handleSubmit} className="au-form">
+            <label className="au-field">
+              <span>Email address</span>
+              <input
+                type="email"
+                placeholder="you@example.com"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </label>
+
+            <label className="au-field">
+              <span className="au-label-row">
+                <span>Password</span>
+                <Link to="/forgot-password" className="au-link">
+                  Forgot password?
+                </Link>
+              </span>
+              <div className="au-pass-wrap">
+                <input
+                  type={showPass ? 'text' : 'password'}
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
                 <button
                   type="button"
-                  className={`role-tab ${role === 'hospital' ? 'active' : ''}`}
-                  aria-pressed={role === 'hospital'}
-                  onClick={() => setRole('hospital')}
+                  className="au-pass-toggle"
+                  onClick={() => setShowPass((p) => !p)}
+                  aria-label="Toggle password visibility"
                 >
-                  🚑 Hospital
-                </button>
-                <button
-                  type="button"
-                  className={`role-tab ${role === 'bank' ? 'active' : ''}`}
-                  aria-pressed={role === 'bank'}
-                  onClick={() => setRole('bank')}
-                >
-                  🏥 Blood Bank
+                  {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
-            )}
+            </label>
 
-            <div className="auth-body">
-              {!isSupabaseConfigured && (
-                <div className="error-msg" role="alert">
-                  Supabase is not configured. Check your <code>.env</code> file.
-                </div>
-              )}
-              {error && (
-                <div className="error-msg" role="alert">
-                  {error}
-                </div>
-              )}
+            <button type="submit" className="lp-btn-primary lp-btn-lg au-submit" disabled={submitting}>
+              {submitting ? 'Signing in...' : 'Sign in'}
+            </button>
+          </form>
 
-              <form onSubmit={handleSubmit}>
-                <div className="form-group">
-                  <label className="form-label">Email</label>
-                  <input
-                    type="email"
-                    className="form-input"
-                    placeholder="you@example.com"
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                  />
-                </div>
-
-                <div className="form-group">
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <label className="form-label">Password</label>
-                    <Link
-                      to="/forgot-password"
-                      style={{
-                        fontSize: '0.8rem',
-                        color: 'var(--primary)',
-                        textDecoration: 'none',
-                        fontWeight: 600,
-                      }}
-                    >
-                      Forgot Password?
-                    </Link>
-                  </div>
-                  <div className="password-wrapper">
-                    <input
-                      type={showPass ? 'text' : 'password'}
-                      className="form-input"
-                      placeholder="Enter your password"
-                      autoComplete="current-password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required
-                    />
-                    <button
-                      type="button"
-                      className="password-toggle"
-                      onClick={() => setShowPass((p) => !p)}
-                      title="Toggle password visibility"
-                    >
-                      {showPass ? '🙈' : '👁️'}
-                    </button>
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  className="btn btn-primary"
-                  disabled={submitting}
-                >
-                  {submitting
-                    ? 'Signing in...'
-                    : role === 'user'
-                    ? 'Sign In'
-                    : `Sign In as ${role === 'bank' ? 'Blood Bank' : 'Hospital'}`}
-                </button>
-              </form>
-
-              <div className="demo-fill-box">
-                <span className="demo-fill-label">
-                  Demo accounts (password: <code>admin123</code>)
-                </span>
-                <div className="demo-fill-row">
-                  <button
-                    type="button"
-                    className="demo-pill"
-                    onClick={() => fillDemo('user', 'user@bloodsync.com')}
-                  >
-                    Donor
-                  </button>
-                  <button
-                    type="button"
-                    className="demo-pill"
-                    onClick={() => fillDemo('hospital', 'hospital@bloodsync.com')}
-                  >
-                    Hospital
-                  </button>
-                  <button
-                    type="button"
-                    className="demo-pill"
-                    onClick={() => fillDemo('bank', 'bank@bloodsync.com')}
-                  >
-                    Blood Bank
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div className="auth-footer">
-              Don&apos;t have an account?{' '}
-              <Link to={`/register?role=${role}`}>Create one</Link>
+          <div className="au-demo">
+            <span>Quick demo fill (password: <code>admin123</code>)</span>
+            <div className="au-demo-row">
+              <button type="button" onClick={() => fillDemo('user', 'user@bloodsync.com')}>
+                Donor
+              </button>
+              <button type="button" onClick={() => fillDemo('hospital', 'hospital@bloodsync.com')}>
+                Hospital
+              </button>
+              <button type="button" onClick={() => fillDemo('bank', 'bank@bloodsync.com')}>
+                Blood bank
+              </button>
             </div>
           </div>
+
+          <p className="au-foot">
+            Don&apos;t have an account?{' '}
+            <Link to={`/register?role=${role}`} className="au-link">
+              Create one
+            </Link>
+          </p>
         </div>
-      </div>
+      </main>
 
       <Footer />
-    </>
+    </div>
   );
 }

@@ -2558,6 +2558,238 @@ body:has(.auth-layout) {
   box-shadow: none !important;
 }
 
+/* ===== Redesigned Centered Auth Cards (au-*) ===== */
+.au-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px 56px;
+}
+
+.au-card {
+  width: 100%;
+  max-width: 460px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 32px;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+}
+
+.au-card-wide {
+  max-width: 580px;
+}
+
+.au-head {
+  margin-bottom: 20px;
+}
+
+.au-head h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #0f172a;
+  margin: 0 0 4px;
+  letter-spacing: -0.02em;
+}
+
+.au-head p {
+  font-size: 0.9rem;
+  color: #64748b;
+  margin: 0;
+}
+
+.au-roles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 4px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 20px;
+}
+
+.au-role-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #475569;
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.au-role-btn.is-active {
+  background: #ffffff;
+  color: #1d4ed8;
+  border-color: #dbeafe;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+.au-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.au-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.au-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: #334155;
+}
+
+.au-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.au-field input {
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 0.92rem;
+  font-family: inherit;
+  outline: none;
+  width: 100%;
+}
+
+.au-field input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.au-pass-wrap {
+  position: relative;
+}
+
+.au-pass-wrap input {
+  padding-right: 42px;
+}
+
+.au-pass-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.au-submit {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.au-alert {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.86rem;
+  margin-bottom: 14px;
+}
+
+.au-alert.is-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+.au-alert.is-success {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+}
+
+.au-demo {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.au-demo-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.au-demo-row button {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.au-demo-row button:hover {
+  border-color: #2563eb;
+  color: #1d4ed8;
+  background: #eff6ff;
+}
+
+.au-foot {
+  margin: 18px 0 0;
+  text-align: center;
+  font-size: 0.88rem;
+  color: #64748b;
+}
+
+.au-link {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.au-link:hover {
+  text-decoration: underline;
+}
+
+.au-age {
+  font-size: 0.78rem;
+  color: #2563eb;
+  font-weight: 500;
+}
+
+@media (max-width: 560px) {
+  .au-row-2 {
+    grid-template-columns: 1fr;
+  }
+  .au-card {
+    padding: 24px 20px;
+  }
+}
+
 /* Global Skeleton Shimmer Loading */
 @keyframes bs-shimmer {
   0% { background-position: 200% 0; }
