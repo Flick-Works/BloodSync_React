@@ -1,5 +1,17 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import {
+  Droplet,
+  Menu,
+  X,
+  Search,
+  MapPin,
+  FileCheck,
+  Heart,
+  Activity,
+  Building2,
+  ArrowUpRight,
+} from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { SEED_CITIES } from '../data/seedData';
 import Footer from '../components/Footer';
@@ -23,86 +35,76 @@ export default function Home() {
   }
 
   return (
-    <>
-      <nav className="navbar home-navbar" aria-label="Main navigation">
-        <Link to="/" className="navbar-brand">
-          <div className="logo">🩸</div>
-          BloodSync
-        </Link>
-        <button
-          className="mobile-nav-toggle"
-          type="button"
-          aria-label="Open navigation menu"
-          aria-expanded={mobileOpen}
-          onClick={() => setMobileOpen((prev) => !prev)}
-        >
-          <span className="mobile-nav-toggle-icon" aria-hidden="true">
-            {mobileOpen ? '✕' : '☰'}
-          </span>
-        </button>
-        <div
-          className={`navbar-actions ${mobileOpen ? 'is-open' : ''}`}
-          id="homeNavActions"
-        >
+    <div className="lp-shell">
+      <header className="lp-header">
+        <div className="lp-header-inner">
+          <Link to="/" className="lp-brand">
+            <span className="us-brand-mark">
+              <Droplet size={16} strokeWidth={1.75} />
+            </span>
+            <span>BloodSync</span>
+          </Link>
+
           <button
             type="button"
-            className="nav-btn"
-            style={{ cursor: 'pointer', background: 'transparent' }}
-            onClick={() => {
-              setMobileOpen(false);
-              setModalOpen(true);
-            }}
+            className="lp-menu-btn"
+            aria-label="Toggle navigation"
+            onClick={() => setMobileOpen((p) => !p)}
           >
-            🩸 Check Eligibility
+            {mobileOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
-          <Link to="/verify" className="nav-btn nav-btn-ghost">
-            📜 Verify Certificate
-          </Link>
-          <Link to="/centers" className="nav-btn nav-btn-highlight">
-            📍 Find Centers
-          </Link>
-          {user ? (
-            <Link
-              to={`/${profile?.role || 'user'}`}
-              className="nav-btn nav-btn-primary"
-            >
-              Go to Dashboard
-            </Link>
-          ) : (
-            <>
-              <Link to="/login" className="nav-btn nav-btn-ghost">
-                Sign In
-              </Link>
-              <Link to="/register" className="nav-btn nav-btn-primary">
-                Sign Up
-              </Link>
-            </>
-          )}
-        </div>
-      </nav>
 
-      <main className="landing-page">
-        <section className="landing-hero">
-          <div className="landing-copy animate-in">
-            <div className="landing-eyebrow">
-              <span className="eyebrow-line"></span> A better way to give, find, and save
-            </div>
-            <h1>
-              When it matters most,
-              <br />
-              <span>we bring people together.</span>
-            </h1>
-            <p className="landing-lede">
-              One thoughtful connection can change everything. BloodSync brings donors,
-              hospitals, and blood banks together around the care someone needs right now.
+          <nav className={`lp-nav ${mobileOpen ? 'is-open' : ''}`}>
+            <button
+              type="button"
+              className="lp-nav-link"
+              onClick={() => {
+                setMobileOpen(false);
+                setModalOpen(true);
+              }}
+            >
+              Compatibility
+            </button>
+            <Link to="/verify" className="lp-nav-link">
+              Verify certificate
+            </Link>
+            <Link to="/centers" className="lp-nav-link">
+              Find centers
+            </Link>
+            {user ? (
+              <Link
+                to={`/${profile?.role || 'user'}`}
+                className="lp-btn-primary"
+              >
+                Dashboard
+              </Link>
+            ) : (
+              <>
+                <Link to="/login" className="lp-nav-link">
+                  Sign in
+                </Link>
+                <Link to="/register" className="lp-btn-primary">
+                  Create account
+                </Link>
+              </>
+            )}
+          </nav>
+        </div>
+      </header>
+
+      <main className="lp-main">
+        <section className="lp-hero">
+          <div className="lp-hero-copy">
+            <span className="lp-kicker">Blood donation and dispatch network</span>
+            <h1>Connect donors, hospitals, and blood banks in one place</h1>
+            <p className="lp-lede">
+              Find compatible blood units near you, submit urgent hospital requests,
+              and track verified donations with printable certificates.
             </p>
-            <form className="home-center-search" onSubmit={handleSearch}>
-              <label className="home-center-search-label" htmlFor="homeCity">
-                Find centers by city and blood type
-              </label>
-              <div className="home-center-search-fields">
+
+            <form className="lp-search-card" onSubmit={handleSearch}>
+              <div className="lp-search-row">
                 <select
-                  id="homeCity"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   aria-label="Choose a city"
@@ -129,294 +131,119 @@ export default function Home() {
                   <option>AB+</option>
                   <option>AB-</option>
                 </select>
-                <button type="submit">
-                  Search centers <span aria-hidden="true">↗</span>
+                <button type="submit" className="lp-btn-primary lp-btn-lg">
+                  <Search size={16} strokeWidth={1.75} />
+                  <span>Search</span>
                 </button>
               </div>
             </form>
-            <div className="landing-actions">
-              <Link to="/register?role=user" className="landing-primary-action">
-                Become a donor <span aria-hidden="true">↗</span>
+
+            <div className="lp-hero-actions">
+              <Link to="/register?role=user" className="lp-btn-outline">
+                Register as donor
               </Link>
-              <Link to="/centers" className="landing-secondary-action">
-                <span aria-hidden="true">⌖</span> Find a blood center
+              <Link to="/centers" className="lp-text-link">
+                Browse all centers
+                <ArrowUpRight size={15} strokeWidth={1.5} />
               </Link>
             </div>
-            <div className="landing-reassurance">
-              <span className="reassurance-mark" aria-hidden="true">
-                ✳
-              </span>
-              <span>
-                <strong>Care, made more connected.</strong>
-                <br />
-                For donors, patients, and the teams behind every donation.
-              </span>
-            </div>
           </div>
 
-          <div
-            className="landing-visual animate-in"
-            aria-label="BloodSync connects donors and care teams"
-          >
-            <div className="visual-orbit orbit-one"></div>
-            <div className="visual-orbit orbit-two"></div>
-            <div className="visual-topline">
-              <span className="live-indicator"></span> A community that shows up
-            </div>
-            <div className="visual-art">
-              <img
-                src={bannerSrc}
-                alt="Blood donation connecting donors with patients"
-              />
-            </div>
-            <div className="visual-caption">
-              <span className="caption-icon" aria-hidden="true">
-                ♥
-              </span>
-              <span>
-                <strong>Every donation means more</strong>
-                <small>A little of your time. A lasting difference.</small>
-              </span>
-              <span className="caption-arrow" aria-hidden="true">
-                ↗
-              </span>
-            </div>
-            <div className="visual-stamp" aria-hidden="true">
-              <span>GIVE</span>
-              <strong>HOPE</strong>
-              <i>•</i>
-              <span>TOGETHER</span>
-            </div>
-          </div>
-          <div className="hero-index" aria-hidden="true">
-            <span>01</span> / A LIFE-SAVING CONNECTION
+          <div className="lp-hero-visual">
+            <img
+              src={bannerSrc}
+              alt="BloodSync connecting donors, hospitals, and blood banks"
+            />
           </div>
         </section>
 
-        <section
-          className="landing-impact"
-          aria-label="BloodSync brings the blood donation community together"
-        >
-          <div className="impact-label">
-            <span>MORE THAN A MATCH</span>
-            <strong>
-              Care moves
-              <br />
-              when we do.
-            </strong>
+        <section className="lp-portals">
+          <div className="lp-section-head">
+            <h2>Choose your workspace</h2>
+            <p>Dedicated tools for donors, hospital teams, and blood banks.</p>
           </div>
-          <div className="impact-item">
-            <span className="impact-number">01</span>
-            <span className="impact-icon" aria-hidden="true">
-              ♡
-            </span>
-            <div>
-              <strong>People first</strong>
-              <p>Make it easier to take the next step when someone needs support.</p>
-            </div>
-          </div>
-          <div className="impact-item">
-            <span className="impact-number">02</span>
-            <span className="impact-icon" aria-hidden="true">
-              ⌁
-            </span>
-            <div>
-              <strong>Connected care</strong>
-              <p>Bring donors and the care teams coordinating supply closer together.</p>
-            </div>
-          </div>
-          <div className="impact-item">
-            <span className="impact-number">03</span>
-            <span className="impact-icon" aria-hidden="true">
-              ✳
-            </span>
-            <div>
-              <strong>Everyday impact</strong>
-              <p>Turn a generous act into meaningful support for your community.</p>
-            </div>
-          </div>
-        </section>
 
-        <section className="landing-portals" aria-labelledby="portalHeading">
-          <div className="portal-section-heading">
-            <div>
-              <span className="section-kicker">YOUR PLACE IN THE LIFELINE</span>
-              <h2 id="portalHeading">
-                One community.
-                <br />
-                <span>Three ways to make a difference.</span>
-              </h2>
-            </div>
-            <p>Choose your space and get straight to what matters.</p>
-          </div>
-          <div className="portal-grid">
-            <Link to="/login?role=user" className="portal-card portal-card-donor">
-              <div className="portal-card-top">
-                <span className="portal-icon portal-icon-user">♡</span>
-                <span className="portal-card-number">01 / DONOR</span>
-              </div>
-              <h3>
-                Give a little.
-                <br />
-                Mean a lot.
-              </h3>
-              <p>Make a donation or find support for yourself and the people you care about.</p>
-              <span className="portal-link">
-                Enter donor space <span aria-hidden="true">↗</span>
+          <div className="lp-portal-grid">
+            <Link to="/login?role=user" className="lp-portal-card">
+              <Heart size={18} strokeWidth={1.5} className="lp-icon" />
+              <h3>Donor and recipient</h3>
+              <p>Request blood, schedule donations, and print verified certificates.</p>
+              <span className="lp-card-link">
+                Open donor portal <ArrowUpRight size={14} strokeWidth={1.5} />
               </span>
             </Link>
-            <Link to="/login?role=hospital" className="portal-card portal-card-hospital">
-              <div className="portal-card-top">
-                <span className="portal-icon portal-icon-hospital">✚</span>
-                <span className="portal-card-number">02 / HOSPITAL</span>
-              </div>
-              <h3>
-                Care can&apos;t
-                <br />
-                wait.
-              </h3>
-              <p>Request blood for your patients and keep track of every request in one place.</p>
-              <span className="portal-link">
-                Enter hospital space <span aria-hidden="true">↗</span>
+
+            <Link to="/login?role=hospital" className="lp-portal-card">
+              <Building2 size={18} strokeWidth={1.5} className="lp-icon" />
+              <h3>Hospital</h3>
+              <p>Submit urgent blood requests and confirm delivery status in one queue.</p>
+              <span className="lp-card-link">
+                Open hospital portal <ArrowUpRight size={14} strokeWidth={1.5} />
               </span>
             </Link>
-            <Link to="/login?role=bank" className="portal-card portal-card-bank">
-              <div className="portal-card-top">
-                <span className="portal-icon portal-icon-bank">⌂</span>
-                <span className="portal-card-number">03 / BLOOD BANK</span>
-              </div>
-              <h3>
-                Keep care
-                <br />
-                in motion.
-              </h3>
-              <p>Coordinate inventory, review requests, and connect your center with donors.</p>
-              <span className="portal-link">
-                Enter blood bank space <span aria-hidden="true">↗</span>
+
+            <Link to="/login?role=bank" className="lp-portal-card">
+              <Activity size={18} strokeWidth={1.5} className="lp-icon" />
+              <h3>Blood bank</h3>
+              <p>Update unit inventory, verify donations, and approve dispatch requests.</p>
+              <span className="lp-card-link">
+                Open bank portal <ArrowUpRight size={14} strokeWidth={1.5} />
               </span>
             </Link>
           </div>
         </section>
 
-        <section className="landing-closing">
-          <div>
-            <span className="section-kicker">WHEN YOU&apos;RE READY</span>
-            <h2>
-              Someone out there
-              <br />
-              could use <em>your help.</em>
-            </h2>
+        <section className="lp-features">
+          <div className="lp-feature-item">
+            <MapPin size={16} strokeWidth={1.5} />
+            <div>
+              <strong>GPS distance search</strong>
+              <p>Sort nearby blood centers by distance with OpenStreetMap views.</p>
+            </div>
           </div>
-          <div className="closing-actions">
-            <p>
-              Start with one small step. Find a center near you or check blood type
-              compatibility.
-            </p>
-            <Link to="/centers">
-              Explore blood centers <span aria-hidden="true">↗</span>
-            </Link>
+          <div className="lp-feature-item">
+            <Droplet size={16} strokeWidth={1.5} />
+            <div>
+              <strong>ABO and Rh matching</strong>
+              <p>Surface compatible donor groups automatically when exact stock is low.</p>
+            </div>
           </div>
-          <span className="closing-flower" aria-hidden="true">
-            ✳
-          </span>
+          <div className="lp-feature-item">
+            <FileCheck size={16} strokeWidth={1.5} />
+            <div>
+              <strong>Verified certificates</strong>
+              <p>Look up any completed donation certificate by ID in seconds.</p>
+            </div>
+          </div>
         </section>
       </main>
 
       {modalOpen && (
         <div
-          id="eligibilityModal"
-          style={{
-            display: 'flex',
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100%',
-            background: 'rgba(0,0,0,0.55)',
-            zIndex: 1001,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
+          className="lp-modal-backdrop"
           onClick={(e) => {
             if (e.target === e.currentTarget) setModalOpen(false);
           }}
         >
-          <div
-            style={{
-              width: 500,
-              maxWidth: '92%',
-              maxHeight: '85vh',
-              background: 'var(--bg)',
-              margin: 'auto',
-              borderRadius: 'var(--radius-lg)',
-              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.2)',
-              overflow: 'hidden',
-              display: 'flex',
-              flexDirection: 'column',
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                padding: '16px 24px',
-                borderBottom: '1px solid var(--border)',
-                background: 'var(--surface)',
-                flexShrink: 0,
-              }}
-            >
-              <h2
-                style={{
-                  margin: 0,
-                  fontSize: '1.15rem',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                }}
-              >
-                <span>🩸</span> Blood Compatibility
-              </h2>
+          <div className="lp-modal">
+            <div className="lp-modal-head">
+              <h2>Blood type compatibility</h2>
               <button
                 type="button"
+                className="lp-menu-btn"
+                style={{ display: 'inline-flex' }}
                 onClick={() => setModalOpen(false)}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  cursor: 'pointer',
-                  fontSize: '1.5rem',
-                  color: 'var(--text-muted)',
-                }}
               >
-                &times;
+                <X size={18} />
               </button>
             </div>
-            <div
-              style={{
-                padding: '20px 24px',
-                maxHeight: 'calc(85vh - 120px)',
-                overflowY: 'auto',
-                background: 'var(--surface)',
-              }}
-            >
-              <table
-                style={{
-                  width: '100%',
-                  borderCollapse: 'collapse',
-                  fontSize: 14,
-                }}
-              >
+            <div className="lp-modal-body">
+              <table className="lp-table">
                 <thead>
-                  <tr style={{ background: 'var(--surface-alt)', textAlign: 'left' }}>
-                    <th style={{ padding: 10, borderBottom: '2px solid var(--border)' }}>
-                      Blood Type
-                    </th>
-                    <th style={{ padding: 10, borderBottom: '2px solid var(--border)' }}>
-                      Can Donate To
-                    </th>
-                    <th style={{ padding: 10, borderBottom: '2px solid var(--border)' }}>
-                      Can Receive From
-                    </th>
+                  <tr>
+                    <th>Blood type</th>
+                    <th>Can donate to</th>
+                    <th>Can receive from</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -431,49 +258,21 @@ export default function Home() {
                     ['AB+', 'AB+', 'All'],
                   ].map(([bt, donateTo, recvFrom]) => (
                     <tr key={bt}>
-                      <td
-                        style={{
-                          padding: 10,
-                          borderBottom: '1px solid var(--border)',
-                          fontWeight: 'bold',
-                          color: '#dc2626',
-                        }}
-                      >
-                        {bt}
-                      </td>
-                      <td style={{ padding: 10, borderBottom: '1px solid var(--border)' }}>
-                        {donateTo}
-                      </td>
-                      <td style={{ padding: 10, borderBottom: '1px solid var(--border)' }}>
-                        {recvFrom}
-                      </td>
+                      <td className="lp-bt-cell">{bt}</td>
+                      <td>{donateTo}</td>
+                      <td>{recvFrom}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <div
-              style={{
-                padding: '16px 24px',
-                borderTop: '1px solid var(--border)',
-                background: 'var(--surface)',
-                textAlign: 'right',
-              }}
-            >
+            <div className="lp-modal-foot">
               <button
                 type="button"
-                className="nav-btn"
-                style={{
-                  minHeight: 44,
-                  padding: '8px 24px',
-                  border: '1px solid var(--border)',
-                  background: 'transparent',
-                  cursor: 'pointer',
-                  color: 'var(--text)',
-                }}
+                className="lp-btn-outline"
                 onClick={() => setModalOpen(false)}
               >
-                Got it
+                Close
               </button>
             </div>
           </div>
@@ -481,6 +280,6 @@ export default function Home() {
       )}
 
       <Footer />
-    </>
+    </div>
   );
 }
