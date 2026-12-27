@@ -355,8 +355,8 @@ export default function Dashboard({ role }) {
 
   return (
     <div className="us-shell">
-      <header className="us-topbar">
-        <div className="us-topbar-inner">
+      <aside className="us-sidebar">
+        <div className="us-sidebar-top">
           <Link to="/" className="us-brand">
             <span className="us-brand-mark">
               <Droplet size={16} strokeWidth={1.75} />
@@ -364,33 +364,64 @@ export default function Dashboard({ role }) {
             <span>BloodSync</span>
           </Link>
 
-          <nav className="us-nav">
-            <Link to="/" className="us-nav-link">
-              <Home size={15} strokeWidth={1.5} />
+          <div className="us-side-section">
+            <span className="us-side-label">Workspace</span>
+            {tabs.map((t) => {
+              const Icon = t.icon;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setActiveTab(t.id)}
+                  className={`us-side-item ${activeTab === t.id ? 'is-active' : ''}`}
+                >
+                  <Icon size={16} strokeWidth={1.5} />
+                  <span>{t.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="us-side-section">
+            <span className="us-side-label">Directory</span>
+            <Link to="/" className="us-side-item">
+              <Home size={16} strokeWidth={1.5} />
               <span>Home</span>
             </Link>
-            <Link to="/centers" className="us-nav-link">
-              <MapPin size={15} strokeWidth={1.5} />
+            <Link to="/centers" className="us-side-item">
+              <MapPin size={16} strokeWidth={1.5} />
               <span>Centers</span>
             </Link>
+            <Link to="/verify" className="us-side-item">
+              <FileText size={16} strokeWidth={1.5} />
+              <span>Verify cert</span>
+            </Link>
             {role === 'bank' && (
-              <button type="button" onClick={playUrgentSiren} className="us-nav-link">
-                <Volume2 size={15} strokeWidth={1.5} />
-                <span>Siren</span>
+              <button type="button" onClick={playUrgentSiren} className="us-side-item">
+                <Volume2 size={16} strokeWidth={1.5} />
+                <span>Test siren</span>
               </button>
             )}
-            <button type="button" onClick={handleExportCsv} className="us-nav-link">
-              <Download size={15} strokeWidth={1.5} />
-              <span>Export</span>
+            <button type="button" onClick={handleExportCsv} className="us-side-item">
+              <Download size={16} strokeWidth={1.5} />
+              <span>Export CSV</span>
             </button>
-            <button type="button" onClick={handleLogout} className="us-btn-quiet">
-              <LogOut size={15} strokeWidth={1.5} />
-              <span>Sign out</span>
-            </button>
-          </nav>
+          </div>
         </div>
-      </header>
 
+        <div className="us-side-footer">
+          <div className="us-user-chip">
+            <strong>{profile?.name || user?.email?.split('@')[0] || 'User'}</strong>
+            <span>{role} account</span>
+          </div>
+          <button type="button" onClick={handleLogout} className="us-side-item">
+            <LogOut size={16} strokeWidth={1.5} />
+            <span>Sign out</span>
+          </button>
+        </div>
+      </aside>
+
+      <div className="us-content-col">
       <main className="us-main">
         <div className="us-page-head">
           <div>
@@ -402,25 +433,6 @@ export default function Dashboard({ role }) {
               {urgentPendingCount} urgent pending
             </span>
           )}
-        </div>
-
-        <div className="us-tabs" role="tablist">
-          {tabs.map((t) => {
-            const Icon = t.icon;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === t.id}
-                onClick={() => setActiveTab(t.id)}
-                className={`us-tab ${activeTab === t.id ? 'is-active' : ''}`}
-              >
-                <Icon size={15} strokeWidth={1.5} />
-                <span>{t.label}</span>
-              </button>
-            );
-          })}
         </div>
 
         {notice && <div className="us-notice">{notice}</div>}
@@ -517,25 +529,40 @@ export default function Dashboard({ role }) {
               </form>
             </section>
 
-            <aside className="us-panel">
-              <div className="us-panel-head">
-                <h2>Eligibility notes</h2>
-                <span className="us-meta">Before you visit</span>
+            <aside>
+              <div className="us-signature-card">
+                <div className="us-sig-top">
+                  <span>Donor pass</span>
+                  <Droplet size={15} strokeWidth={1.75} />
+                </div>
+                <div className="us-sig-type">{donateForm.bloodType}</div>
+                <div className="us-sig-sub">Whole blood · 1 unit donation</div>
+                <div className="us-sig-divider" />
+                <div className="us-sig-meta">
+                  <span>{profile?.name || user?.email?.split('@')[0] || 'Donor'}</span>
+                  <span>Age {donateForm.age}</span>
+                </div>
               </div>
-              <ul className="us-notes">
-                <li>
-                  <ShieldCheck size={16} strokeWidth={1.5} />
-                  <span>Age between 18 and 75 years and weight above 50 kg.</span>
-                </li>
-                <li>
-                  <Clock size={16} strokeWidth={1.5} />
-                  <span>Wait at least 90 days between whole-blood donations.</span>
-                </li>
-                <li>
-                  <FileText size={16} strokeWidth={1.5} />
-                  <span>Printable certificate is unlocked after center verification.</span>
-                </li>
-              </ul>
+              <div className="us-panel">
+                <div className="us-panel-head">
+                  <h2>Eligibility notes</h2>
+                  <span className="us-meta">Before you visit</span>
+                </div>
+                <ul className="us-notes">
+                  <li>
+                    <ShieldCheck size={16} strokeWidth={1.5} />
+                    <span>Age between 18 and 75 years and weight above 50 kg.</span>
+                  </li>
+                  <li>
+                    <Clock size={16} strokeWidth={1.5} />
+                    <span>Wait at least 90 days between whole-blood donations.</span>
+                  </li>
+                  <li>
+                    <FileText size={16} strokeWidth={1.5} />
+                    <span>Printable certificate is unlocked after center verification.</span>
+                  </li>
+                </ul>
+              </div>
             </aside>
           </div>
         )}
@@ -763,6 +790,7 @@ export default function Dashboard({ role }) {
       </main>
 
       <Footer />
+      </div>
     </div>
   );
 }

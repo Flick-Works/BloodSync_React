@@ -503,13 +503,201 @@
   }
 }
 
-/* ===== Unslop Clinical White Dashboard (adapted using heydamir/unslop, CC-BY-4.0) ===== */
+/* ===== Unslop Clinical Sidebar + Signature Blood Card ===== */
 .us-shell {
   min-height: 100vh;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  background:
+    radial-gradient(#e5e7eb 1px, transparent 1px) 0 0 / 20px 20px,
+    #f9fafb;
+  color: #111827;
+}
+
+.us-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #f9fafb;
+  justify-content: space-between;
+  padding: 16px;
+  background: #ffffff;
+  border-right: 1px solid #e5e7eb;
+}
+
+.us-sidebar-top {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.us-side-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.us-side-label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #9ca3af;
+  padding: 0 10px 6px;
+}
+
+.us-side-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #4b5563;
+  font-size: 0.86rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+}
+
+.us-side-item:hover {
+  background: #f3f4f6;
   color: #111827;
+}
+
+.us-side-item.is-active {
+  background: #fef2f2;
+  color: #991b1b;
+  border-color: #fecaca;
+}
+
+.us-side-footer {
+  border-top: 1px solid #f3f4f6;
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.us-user-chip {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+}
+
+.us-user-chip strong {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #111827;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.us-user-chip span {
+  font-size: 0.74rem;
+  color: #6b7280;
+  text-transform: capitalize;
+}
+
+.us-content-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Signature Blood Group Pass Card */
+.us-signature-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  padding: 22px;
+  color: #fffafa;
+  background:
+    linear-gradient(155deg, #7f1d1d 0%, #450a0a 100%);
+  border: 1px solid #7f1d1d;
+  box-shadow: 0 10px 28px rgba(17, 24, 39, 0.14);
+  margin-bottom: 16px;
+}
+
+.us-signature-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+}
+
+.us-sig-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  color: rgba(255, 250, 250, 0.72);
+  margin-bottom: 18px;
+}
+
+.us-sig-type {
+  position: relative;
+  z-index: 1;
+  font-size: 2.6rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  margin-bottom: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.us-sig-sub {
+  position: relative;
+  z-index: 1;
+  font-size: 0.84rem;
+  color: rgba(255, 250, 250, 0.78);
+}
+
+.us-sig-divider {
+  position: relative;
+  z-index: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.14);
+  margin: 16px 0 12px;
+}
+
+.us-sig-meta {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  color: rgba(255, 250, 250, 0.75);
+}
+
+@media (max-width: 860px) {
+  .us-shell {
+    grid-template-columns: 1fr;
+  }
+  .us-sidebar {
+    position: static;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .us-side-section {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .us-side-item {
+    width: auto;
+  }
 }
 
 .us-topbar {
