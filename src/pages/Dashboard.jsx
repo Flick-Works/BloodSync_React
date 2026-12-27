@@ -1,5 +1,22 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import {
+  Droplet,
+  Home,
+  MapPin,
+  Download,
+  LogOut,
+  Heart,
+  AlertCircle,
+  List,
+  Bell,
+  Volume2,
+  Check,
+  FileText,
+  MessageSquare,
+  Clock,
+  ShieldCheck,
+} from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { SEED_CENTERS } from '../data/seedData';
@@ -10,16 +27,16 @@ import {
 } from '../lib/bloodLogic';
 import Footer from '../components/Footer';
 
-const ROLE_LABELS = {
-  user: 'USER PORTAL',
-  hospital: 'HOSPITAL PORTAL',
-  bank: 'BLOOD BANK PORTAL',
+const ROLE_TITLES = {
+  user: 'Donor portal',
+  hospital: 'Hospital portal',
+  bank: 'Blood bank portal',
 };
 
-const ROLE_TITLES = {
-  user: 'Donor & Recipient Dashboard',
-  hospital: 'Hospital Care Hub',
-  bank: 'Blood Bank Command Center',
+const ROLE_SUBTITLES = {
+  user: 'Schedule a blood donation or request units from a nearby center.',
+  hospital: 'Submit blood requests and track fulfillment status.',
+  bank: 'Manage stock, verify donations, and dispatch blood requests.',
 };
 
 const STORAGE_KEY_DONATIONS = 'bloodsync_demo_donations';
@@ -27,7 +44,6 @@ const STORAGE_KEY_REQUESTS = 'bloodsync_demo_requests';
 const STORAGE_KEY_NOTIFS = 'bloodsync_demo_notifications';
 const STORAGE_KEY_BANK_STOCK = 'bloodsync_demo_bank_stock';
 
-// Free Web Audio API emergency siren (exact port of OG bank.php siren)
 function playUrgentSiren() {
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -36,7 +52,7 @@ function playUrgentSiren() {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sawtooth';
-    gain.gain.value = 0.08;
+    gain.gain.value = 0.06;
     osc.connect(gain);
     gain.connect(ctx.destination);
     const now = ctx.currentTime;
@@ -47,7 +63,7 @@ function playUrgentSiren() {
     osc.start(now);
     osc.stop(now + 1.2);
   } catch {
-    // Browser blocked autoplay before interaction
+    // Autoplay blocked
   }
 }
 
@@ -65,6 +81,8 @@ export default function Dashboard({ role }) {
 
   const [liveDonations, setLiveDonations] = useState([]);
   const [liveRequests, setLiveRequests] = useState([]);
+  const [dbCenters, setDbCenters] = useState(SEED_CENTERS);
+
   const [demoDonations, setDemoDonations] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem(STORAGE_KEY_DONATIONS) || '[]');
@@ -114,8 +132,6 @@ export default function Dashboard({ role }) {
     isUrgent: false,
   });
 
-  const [dbCenters, setDbCenters] = useState(SEED_CENTERS);
-
   useEffect(() => {
     if (!supabase || !user) return;
     async function load() {
@@ -143,7 +159,6 @@ export default function Dashboard({ role }) {
     }
     load();
 
-    // Realtime subscriptions for live updates across sessions
     const channel = supabase
       .channel('bloodsync-live')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'donations' }, load)
@@ -171,18 +186,12 @@ export default function Dashboard({ role }) {
 
   const inventorySummary = useMemo(() => {
     const totals = BLOOD_TYPES.reduce((acc, t) => ({ ...acc, [t]: 0 }), {});
-    let grand = 0;
     dbCenters.forEach((c) => {
       BLOOD_TYPES.forEach((bt) => {
-        const qty = Number(c.stock?.[bt] || 0);
-        totals[bt] += qty;
-        grand += qty;
+        totals[bt] += Number(c.stock?.[bt] || 0);
       });
     });
-    return {
-      grand,
-      rows: BLOOD_TYPES.map((t) => ({ blood_type: t, units: totals[t] })),
-    };
+    return BLOOD_TYPES.map((t) => ({ blood_type: t, units: totals[t] }));
   }, [dbCenters]);
 
   const allDonations = [...liveDonations, ...demoDonations];
@@ -202,12 +211,12 @@ export default function Dashboard({ role }) {
 
   function flash(msg) {
     setNotice(msg);
-    setTimeout(() => setNotice(''), 4500);
+    setTimeout(() => setNotice(''), 4000);
   }
 
   function submitDonation(e) {
     e.preventDefault();
-    const center = SEED_CENTERS.find((c) => String(c.id) === String(donateForm.centerId));
+    const center = dbCenters.find((c) => String(c.id) === String(donateForm.centerId));
     const entry = {
       id: Date.now(),
       name: profile?.name || user?.email?.split('@')[0] || 'Donor',
@@ -221,16 +230,16 @@ export default function Dashboard({ role }) {
     };
     setDemoDonations((prev) => [entry, ...prev]);
     pushNotification(
-      'Donation Submitted',
-      `${entry.name} submitted a donation of ${entry.units} unit(s) of ${entry.blood_type} at ${entry.center_name}.`
+      'Donation scheduled',
+      `${entry.name} submitted ${entry.units} unit of ${entry.blood_type} at ${entry.center_name}.`
     );
-    flash(`Donation submitted for ${entry.blood_type}!`);
+    flash(`Donation submitted for ${entry.blood_type}.`);
     setActiveTab('activity');
   }
 
   function submitRequest(e) {
     e.preventDefault();
-    const center = SEED_CENTERS.find((c) => String(c.id) === String(reqForm.centerId));
+    const center = dbCenters.find((c) => String(c.id) === String(reqForm.centerId));
     const entry = {
       id: Date.now(),
       requester_name: profile?.name || user?.email?.split('@')[0] || 'Requester',
@@ -248,14 +257,12 @@ export default function Dashboard({ role }) {
     };
     setDemoRequests((prev) => [entry, ...prev]);
     pushNotification(
-      entry.is_urgent ? '🚨 EMERGENCY Blood Request' : 'New Blood Request',
+      entry.is_urgent ? 'Urgent blood request' : 'New blood request',
       `${entry.requester_name} requested ${entry.units} unit(s) of ${entry.blood_type} (${entry.location_address}).`,
       entry.is_urgent ? 'emergency' : 'in_app'
     );
     if (entry.is_urgent) playUrgentSiren();
-    flash(
-      `${entry.is_urgent ? '🚨 EMERGENCY ' : ''}Request submitted for ${entry.units} unit(s) of ${entry.blood_type}!`
-    );
+    flash(`Request submitted for ${entry.units} unit(s) of ${entry.blood_type}.`);
     setActiveTab('activity');
   }
 
@@ -268,16 +275,16 @@ export default function Dashboard({ role }) {
       [donation.blood_type]: Number(prev[donation.blood_type] || 0) + Number(donation.units || 1),
     }));
     pushNotification(
-      'Donation Verified & Certificate Unlocked',
-      `${donation.name}'s donation of ${donation.units} unit(s) ${donation.blood_type} is completed. Stock incremented.`
+      'Donation verified',
+      `${donation.name}'s donation of ${donation.units} unit(s) ${donation.blood_type} is completed.`
     );
-    flash(`Verified donation! +${donation.units} ${donation.blood_type} added to stock & certificate unlocked.`);
+    flash(`Donation verified. Stock updated for ${donation.blood_type}.`);
   }
 
   function fulfillRequest(req) {
     const available = Number(bankStock[req.blood_type] || 0);
     if (available < Number(req.units || 1)) {
-      flash(`Insufficient ${req.blood_type} stock! Available: ${available}, needed: ${req.units}.`);
+      flash(`Insufficient ${req.blood_type} stock. Available: ${available}.`);
       return;
     }
     setBankStock((prev) => ({
@@ -288,10 +295,10 @@ export default function Dashboard({ role }) {
       prev.map((r) => (r.id === req.id ? { ...r, status: 'completed' } : r))
     );
     pushNotification(
-      'Request Approved & Dispatched',
-      `${req.units} unit(s) of ${req.blood_type} deducted atomically and dispatched to ${req.requester_name}.`
+      'Request approved',
+      `${req.units} unit(s) of ${req.blood_type} dispatched to ${req.requester_name}.`
     );
-    flash(`Request fulfilled! ${req.units} unit(s) of ${req.blood_type} deducted.`);
+    flash(`Approved and deducted ${req.units} unit(s) of ${req.blood_type}.`);
   }
 
   function markReceived(req) {
@@ -299,10 +306,10 @@ export default function Dashboard({ role }) {
       prev.map((r) => (r.id === req.id ? { ...r, status: 'received' } : r))
     );
     pushNotification(
-      'Blood Delivery Acknowledged',
+      'Delivery confirmed',
       `${req.requester_name} confirmed receipt of ${req.units} unit(s) of ${req.blood_type}.`
     );
-    flash('Marked as received!');
+    flash('Request marked as received.');
   }
 
   function adjustStock(bt, delta) {
@@ -315,10 +322,10 @@ export default function Dashboard({ role }) {
   function handleExportCsv() {
     exportReportCsv({
       centerName: profile?.name || 'BloodSync',
-      inventory: inventorySummary.rows,
+      inventory: inventorySummary,
       donations: allDonations,
     });
-    flash('Sanitized CSV report downloaded!');
+    flash('CSV report downloaded.');
   }
 
   async function handleLogout() {
@@ -326,498 +333,436 @@ export default function Dashboard({ role }) {
     navigate('/', { replace: true });
   }
 
-  const displayName = profile?.name || user?.email?.split('@')[0] || 'User';
+  const tabs =
+    role === 'bank'
+      ? [
+          { id: 'overview', label: 'Stock', icon: Droplet },
+          { id: 'activity', label: `Queue (${allRequests.length + allDonations.length})`, icon: List },
+          { id: 'notifications', label: `Alerts (${notifications.length})`, icon: Bell },
+        ]
+      : role === 'hospital'
+      ? [
+          { id: 'request', label: 'Request blood', icon: AlertCircle },
+          { id: 'activity', label: `Requests (${allRequests.length})`, icon: List },
+          { id: 'notifications', label: `Alerts (${notifications.length})`, icon: Bell },
+        ]
+      : [
+          { id: 'donate', label: 'Donate', icon: Heart },
+          { id: 'request', label: 'Request', icon: AlertCircle },
+          { id: 'activity', label: `Activity (${allRequests.length + allDonations.length})`, icon: List },
+          { id: 'notifications', label: `Alerts (${notifications.length})`, icon: Bell },
+        ];
 
   return (
-    <>
-      <nav className="navbar" aria-label="Dashboard navigation">
-        <Link to="/" className="navbar-brand">
-          <div className="logo">🩸</div>
-          BloodSync
-        </Link>
-        <div className="navbar-actions">
-          <Link to="/" className="nav-btn nav-btn-ghost">
-            🏠 Home
+    <div className="us-shell">
+      <header className="us-topbar">
+        <div className="us-topbar-inner">
+          <Link to="/" className="us-brand">
+            <span className="us-brand-mark">
+              <Droplet size={16} strokeWidth={1.75} />
+            </span>
+            <span>BloodSync</span>
           </Link>
-          <Link to="/centers" className="nav-btn nav-btn-highlight">
-            📍 Find Centers
-          </Link>
-          {role === 'bank' && (
-            <button
-              type="button"
-              onClick={playUrgentSiren}
-              className="nav-btn nav-btn-ghost"
-              title="Test urgent audio siren"
-            >
-              🔊 Test Siren
-            </button>
-          )}
-          <button type="button" onClick={handleExportCsv} className="nav-btn nav-btn-ghost">
-            ⬇ CSV
-          </button>
-          <button type="button" onClick={handleLogout} className="nav-btn nav-btn-primary">
-            Sign Out
-          </button>
-        </div>
-      </nav>
 
-      <main className="page-wrapper user-dashboard">
-        <div className="page-header">
+          <nav className="us-nav">
+            <Link to="/" className="us-nav-link">
+              <Home size={15} strokeWidth={1.5} />
+              <span>Home</span>
+            </Link>
+            <Link to="/centers" className="us-nav-link">
+              <MapPin size={15} strokeWidth={1.5} />
+              <span>Centers</span>
+            </Link>
+            {role === 'bank' && (
+              <button type="button" onClick={playUrgentSiren} className="us-nav-link">
+                <Volume2 size={15} strokeWidth={1.5} />
+                <span>Siren</span>
+              </button>
+            )}
+            <button type="button" onClick={handleExportCsv} className="us-nav-link">
+              <Download size={15} strokeWidth={1.5} />
+              <span>Export</span>
+            </button>
+            <button type="button" onClick={handleLogout} className="us-btn-quiet">
+              <LogOut size={15} strokeWidth={1.5} />
+              <span>Sign out</span>
+            </button>
+          </nav>
+        </div>
+      </header>
+
+      <main className="us-main">
+        <div className="us-page-head">
           <div>
-            <span className="dashboard-eyebrow">{ROLE_LABELS[role] || 'PORTAL'}</span>
-            <h1>Welcome, {displayName}</h1>
-            <p>{ROLE_TITLES[role] || 'Connected to BloodSync.'}</p>
+            <h1>{ROLE_TITLES[role] || 'Dashboard'}</h1>
+            <p>{ROLE_SUBTITLES[role]}</p>
           </div>
           {urgentPendingCount > 0 && role === 'bank' && (
-            <div className="dashboard-status">
-              <span></span> 🚨 {urgentPendingCount} Urgent Pending
-            </div>
+            <span className="us-badge-urgent">
+              {urgentPendingCount} urgent pending
+            </span>
           )}
         </div>
 
-        {notice && (
-          <div
-            className="error-msg"
-            style={{
-              background: 'var(--success-bg)',
-              color: 'var(--success)',
-              borderColor: 'var(--success-border)',
-              marginBottom: 20,
-            }}
-          >
-            {notice}
-          </div>
-        )}
-
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 22 }}>
-          {(role === 'bank'
-            ? [
-                ['overview', '📊 Overview & Stock'],
-                ['activity', `📋 Queue (${allRequests.length + allDonations.length})`],
-                ['notifications', `🔔 Alerts (${notifications.length})`],
-              ]
-            : role === 'hospital'
-            ? [
-                ['request', '🚨 Request Blood'],
-                ['activity', `📋 My Requests (${allRequests.length})`],
-                ['notifications', `🔔 Alerts (${notifications.length})`],
-              ]
-            : [
-                ['donate', '💉 Donate Blood'],
-                ['request', '🚨 Request Blood'],
-                ['activity', `📋 My Activity (${allRequests.length + allDonations.length})`],
-                ['notifications', `🔔 Alerts (${notifications.length})`],
-              ]
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setActiveTab(id)}
-              className={`nav-btn ${activeTab === id ? 'nav-btn-primary' : 'nav-btn-ghost'}`}
-              style={{
-                border: activeTab === id ? 'none' : '1px solid var(--border)',
-                background: activeTab === id ? 'var(--primary)' : 'var(--surface)',
-              }}
-            >
-              {label}
-            </button>
-          ))}
+        <div className="us-tabs" role="tablist">
+          {tabs.map((t) => {
+            const Icon = t.icon;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === t.id}
+                onClick={() => setActiveTab(t.id)}
+                className={`us-tab ${activeTab === t.id ? 'is-active' : ''}`}
+              >
+                <Icon size={15} strokeWidth={1.5} />
+                <span>{t.label}</span>
+              </button>
+            );
+          })}
         </div>
 
-        {activeTab === 'overview' && (
-          <div className="card" style={{ padding: 28, marginBottom: 24 }}>
-            <h2 style={{ marginBottom: 16, fontSize: '1.2rem' }}>
-              {role === 'bank'
-                ? '🩸 Manage Your Center Inventory (Auto-Synced with Verify/Fulfill)'
-                : '🩸 Gujarat Live Blood Stock Snapshot'}
-            </h2>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
-                gap: 12,
-              }}
-            >
-              {(role === 'bank'
-                ? BLOOD_TYPES.map((bt) => ({ blood_type: bt, units: bankStock[bt] || 0 }))
-                : inventorySummary.rows
-              ).map((item) => (
-                <div
-                  key={item.blood_type}
-                  style={{
-                    background: item.units < 5 ? 'var(--danger-bg)' : 'var(--surface-alt)',
-                    border: `1px solid ${item.units < 5 ? 'var(--danger-border)' : 'var(--border)'}`,
-                    borderRadius: 'var(--radius)',
-                    padding: '16px 12px',
-                    textAlign: 'center',
-                  }}
-                >
-                  <div style={{ fontWeight: 800, fontSize: '1.25rem', color: 'var(--primary)' }}>
-                    {item.blood_type}
-                  </div>
-                  <div style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginTop: 4 }}>
-                    {item.units} units
-                  </div>
-                  {role === 'bank' && (
-                    <div style={{ display: 'flex', justifyContent: 'center', gap: 6, marginTop: 8 }}>
-                      <button
-                        type="button"
-                        onClick={() => adjustStock(item.blood_type, -1)}
-                        style={{ padding: '2px 8px', borderRadius: 6, border: '1px solid var(--border)', cursor: 'pointer' }}
-                      >
+        {notice && <div className="us-notice">{notice}</div>}
+
+        {activeTab === 'overview' && role === 'bank' && (
+          <section className="us-panel">
+            <div className="us-panel-head">
+              <h2>Blood inventory</h2>
+              <span className="us-meta">Units by blood group</span>
+            </div>
+            <div className="us-stock-grid">
+              {BLOOD_TYPES.map((bt) => {
+                const qty = Number(bankStock[bt] || 0);
+                return (
+                  <div key={bt} className={`us-stock-cell ${qty < 5 ? 'is-low' : ''}`}>
+                    <span className="us-bt">{bt}</span>
+                    <strong className="us-qty">{qty}</strong>
+                    <span className="us-unit-label">units</span>
+                    <div className="us-steppers">
+                      <button type="button" onClick={() => adjustStock(bt, -1)} aria-label={`Decrease ${bt}`}>
                         −
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => adjustStock(item.blood_type, 1)}
-                        style={{ padding: '2px 8px', borderRadius: 6, border: '1px solid var(--border)', cursor: 'pointer' }}
-                      >
+                      <button type="button" onClick={() => adjustStock(bt, 1)} aria-label={`Increase ${bt}`}>
                         +
                       </button>
                     </div>
-                  )}
-                </div>
-              ))}
+                  </div>
+                );
+              })}
             </div>
-          </div>
+          </section>
         )}
 
         {activeTab === 'donate' && (
-          <div className="dashboard-split">
-          <div className="card" style={{ padding: 28 }}>
-            <h2 style={{ marginBottom: 16, fontSize: '1.2rem' }}>💉 Donate Blood</h2>
-            <form onSubmit={submitDonation}>
-              <div className="form-group">
-                <label className="form-label">Select Blood Center</label>
-                <select
-                  className="form-input"
-                  value={donateForm.centerId}
-                  onChange={(e) => setDonateForm({ ...donateForm, centerId: e.target.value })}
-                >
-                  {SEED_CENTERS.filter((c) => c.role === 'bank').map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name} ({c.city})
-                    </option>
-                  ))}
-                </select>
+          <div className="us-split">
+            <section className="us-panel">
+              <div className="us-panel-head">
+                <h2>Donate blood</h2>
+                <span className="us-meta">Whole blood</span>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-                <div className="form-group">
-                  <label className="form-label">Blood Type</label>
+              <form onSubmit={submitDonation} className="us-form">
+                <label className="us-field">
+                  <span>Blood center</span>
                   <select
-                    className="form-input"
-                    value={donateForm.bloodType}
-                    onChange={(e) => setDonateForm({ ...donateForm, bloodType: e.target.value })}
+                    value={donateForm.centerId}
+                    onChange={(e) => setDonateForm({ ...donateForm, centerId: e.target.value })}
                   >
-                    {BLOOD_TYPES.map((bt) => (
-                      <option key={bt}>{bt}</option>
+                    {dbCenters.filter((c) => c.role === 'bank').map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name} ({c.city})
+                      </option>
                     ))}
                   </select>
+                </label>
+
+                <div className="us-row-2">
+                  <label className="us-field">
+                    <span>Blood type</span>
+                    <select
+                      value={donateForm.bloodType}
+                      onChange={(e) => setDonateForm({ ...donateForm, bloodType: e.target.value })}
+                    >
+                      {BLOOD_TYPES.map((bt) => (
+                        <option key={bt}>{bt}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="us-field">
+                    <span>Age</span>
+                    <input
+                      type="number"
+                      min={18}
+                      max={75}
+                      value={donateForm.age}
+                      onChange={(e) => setDonateForm({ ...donateForm, age: e.target.value })}
+                      required
+                    />
+                  </label>
                 </div>
-                <div className="form-group">
-                  <label className="form-label">Age (18–75)</label>
+
+                <label className="us-field">
+                  <span>Phone number</span>
                   <input
-                    type="number"
-                    min={18}
-                    max={75}
-                    className="form-input"
-                    value={donateForm.age}
-                    onChange={(e) => setDonateForm({ ...donateForm, age: e.target.value })}
+                    type="tel"
+                    value={donateForm.phone}
+                    onChange={(e) => setDonateForm({ ...donateForm, phone: e.target.value })}
                     required
                   />
-                </div>
-              </div>
-              <div className="form-group">
-                <label className="form-label">Phone Number</label>
-                <input
-                  type="tel"
-                  className="form-input"
-                  value={donateForm.phone}
-                  onChange={(e) => setDonateForm({ ...donateForm, phone: e.target.value })}
-                  required
-                />
-              </div>
-              <button type="submit" className="nav-btn nav-btn-primary" style={{ padding: '12px 24px', width: '100%' }}>
-                Donate Blood ↗
-              </button>
-            </form>
-          </div>
+                </label>
 
-          <aside className="card" style={{ padding: 24 }}>
-            <h3 style={{ fontSize: '1rem', marginBottom: 6 }}>Donor Eligibility Guide</h3>
-            <p style={{ fontSize: '0.84rem', color: '#64748b' }}>
-              Quick clinical checklist before visiting the blood center.
-            </p>
-            <div className="info-list">
-              <div className="info-item">✅ <span>Age between <strong>18 and 65–75</strong> years and weight above <strong>50 kg</strong>.</span></div>
-              <div className="info-item">💧 <span>Stay well hydrated and have a light meal before donating.</span></div>
-              <div className="info-item">🕒 <span>Standard gap of <strong>90 days</strong> between whole-blood donations.</span></div>
-              <div className="info-item">📜 <span>Get a <strong>verified printable certificate</strong> after bank confirmation.</span></div>
-            </div>
-          </aside>
+                <button type="submit" className="us-btn-primary">
+                  Schedule donation
+                </button>
+              </form>
+            </section>
+
+            <aside className="us-panel">
+              <div className="us-panel-head">
+                <h2>Eligibility notes</h2>
+                <span className="us-meta">Before you visit</span>
+              </div>
+              <ul className="us-notes">
+                <li>
+                  <ShieldCheck size={16} strokeWidth={1.5} />
+                  <span>Age between 18 and 75 years and weight above 50 kg.</span>
+                </li>
+                <li>
+                  <Clock size={16} strokeWidth={1.5} />
+                  <span>Wait at least 90 days between whole-blood donations.</span>
+                </li>
+                <li>
+                  <FileText size={16} strokeWidth={1.5} />
+                  <span>Printable certificate is unlocked after center verification.</span>
+                </li>
+              </ul>
+            </aside>
           </div>
         )}
 
         {activeTab === 'request' && (
-          <div className="dashboard-split">
-          <div className="card" style={{ padding: 28 }}>
-            <h2 style={{ marginBottom: 8, fontSize: '1.2rem' }}>🚨 Submit Blood Request</h2>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginBottom: 16 }}>
-              ABO/Rh Compatible Donor Groups for <strong>{reqForm.bloodType}</strong>:{' '}
-              {getCompatibleDonorTypes(reqForm.bloodType).join(', ')}
-            </p>
-            <form onSubmit={submitRequest}>
-              <div className="form-group">
-                <label className="form-label">Destination Blood Bank / Hospital</label>
-                <select
-                  className="form-input"
-                  value={reqForm.centerId}
-                  onChange={(e) => setReqForm({ ...reqForm, centerId: e.target.value })}
-                >
-                  {SEED_CENTERS.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name} ({c.city})
-                    </option>
-                  ))}
-                </select>
+          <div className="us-split">
+            <section className="us-panel">
+              <div className="us-panel-head">
+                <h2>Request blood</h2>
+                <span className="us-meta">Direct dispatch</span>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-                <div className="form-group">
-                  <label className="form-label">Required Blood Type</label>
+              <form onSubmit={submitRequest} className="us-form">
+                <label className="us-field">
+                  <span>Destination center</span>
                   <select
-                    className="form-input"
-                    value={reqForm.bloodType}
-                    onChange={(e) => setReqForm({ ...reqForm, bloodType: e.target.value })}
+                    value={reqForm.centerId}
+                    onChange={(e) => setReqForm({ ...reqForm, centerId: e.target.value })}
                   >
-                    {BLOOD_TYPES.map((bt) => (
-                      <option key={bt}>{bt}</option>
+                    {dbCenters.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name} ({c.city})
+                      </option>
                     ))}
                   </select>
+                </label>
+
+                <div className="us-row-2">
+                  <label className="us-field">
+                    <span>Blood type</span>
+                    <select
+                      value={reqForm.bloodType}
+                      onChange={(e) => setReqForm({ ...reqForm, bloodType: e.target.value })}
+                    >
+                      {BLOOD_TYPES.map((bt) => (
+                        <option key={bt}>{bt}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="us-field">
+                    <span>Units needed</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={20}
+                      value={reqForm.units}
+                      onChange={(e) => setReqForm({ ...reqForm, units: e.target.value })}
+                      required
+                    />
+                  </label>
                 </div>
-                <div className="form-group">
-                  <label className="form-label">Units Needed</label>
+
+                <label className="us-field">
+                  <span>Hospital or delivery address</span>
                   <input
-                    type="number"
-                    min={1}
-                    max={20}
-                    className="form-input"
-                    value={reqForm.units}
-                    onChange={(e) => setReqForm({ ...reqForm, units: e.target.value })}
+                    type="text"
+                    value={reqForm.locationAddress}
+                    onChange={(e) => setReqForm({ ...reqForm, locationAddress: e.target.value })}
                     required
                   />
-                </div>
-              </div>
-              <div className="form-group">
-                <label className="form-label">Location / Hospital Address</label>
-                <input
-                  type="text"
-                  className="form-input"
-                  value={reqForm.locationAddress}
-                  onChange={(e) => setReqForm({ ...reqForm, locationAddress: e.target.value })}
-                  required
-                />
-              </div>
-              <div className="form-group">
-                <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+                </label>
+
+                <label className="us-check">
                   <input
                     type="checkbox"
                     checked={reqForm.isUrgent}
                     onChange={(e) => setReqForm({ ...reqForm, isUrgent: e.target.checked })}
                   />
-                  <strong style={{ color: 'var(--primary)' }}>Mark as EMERGENCY Priority (triggers siren)</strong>
+                  <span>Mark as urgent request</span>
                 </label>
-              </div>
-              <button type="submit" className="nav-btn nav-btn-primary" style={{ padding: '12px 24px', width: '100%' }}>
-                Submit Blood Request ↗
-              </button>
-            </form>
-          </div>
 
-          <aside className="card" style={{ padding: 24 }}>
-            <h3 style={{ fontSize: '1rem', marginBottom: 6 }}>Compatible Blood Groups</h3>
-            <p style={{ fontSize: '0.84rem', color: '#64748b' }}>
-              For <strong>{reqForm.bloodType}</strong>, patients can safely receive from:
-            </p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
-              {getCompatibleDonorTypes(reqForm.bloodType).map((bt) => (
-                <span
-                  key={bt}
-                  style={{
-                    padding: '6px 12px',
-                    borderRadius: 999,
-                    fontSize: '0.84rem',
-                    fontWeight: 700,
-                    background: bt === reqForm.bloodType ? '#fee2e2' : '#f1f5f9',
-                    color: bt === reqForm.bloodType ? '#b91c1c' : '#334155',
-                    border: `1px solid ${bt === reqForm.bloodType ? '#fecaca' : '#cbd5e1'}`,
-                  }}
-                >
-                  {bt}
-                </span>
-              ))}
-            </div>
-            <div className="info-list" style={{ marginTop: 18 }}>
-              <div className="info-item">🚨 <span>Toggle <strong>Emergency</strong> to alert the blood bank with priority siren.</span></div>
-              <div className="info-item">📍 <span>Need a nearby bank? <Link to="/centers" style={{ color: '#dc2626', fontWeight: 600 }}>Open Centers Map ↗</Link></span></div>
-            </div>
-          </aside>
+                <button type="submit" className="us-btn-primary">
+                  Submit request
+                </button>
+              </form>
+            </section>
+
+            <aside className="us-panel">
+              <div className="us-panel-head">
+                <h2>Compatible types</h2>
+                <span className="us-meta">For {reqForm.bloodType}</span>
+              </div>
+              <div className="us-type-list">
+                {getCompatibleDonorTypes(reqForm.bloodType).map((bt) => (
+                  <span
+                    key={bt}
+                    className={`us-type-chip ${bt === reqForm.bloodType ? 'is-exact' : ''}`}
+                  >
+                    {bt}
+                  </span>
+                ))}
+              </div>
+              <p className="us-helper">
+                If exact stock is low, these compatible donor groups can be used under medical supervision.
+              </p>
+              <Link to="/centers" className="us-inline-link">
+                Browse nearby centers
+              </Link>
+            </aside>
           </div>
         )}
 
         {activeTab === 'activity' && (
-          <div style={{ display: 'grid', gap: 20 }}>
-            <div className="card" style={{ padding: 24 }}>
-              <h3 style={{ marginBottom: 12 }}>🚨 Blood Requests ({allRequests.length})</h3>
+          <div className="us-stack">
+            <section className="us-panel">
+              <div className="us-panel-head">
+                <h2>Requests</h2>
+                <span className="us-meta">{allRequests.length} total</span>
+              </div>
               {allRequests.length === 0 ? (
-                <p style={{ color: 'var(--text-secondary)' }}>No requests submitted yet.</p>
+                <p className="us-empty">No blood requests yet.</p>
               ) : (
-                <div style={{ display: 'grid', gap: 10 }}>
+                <div className="us-list">
                   {allRequests.map((r) => (
-                    <div
-                      key={r.id}
-                      style={{
-                        padding: 14,
-                        borderRadius: 'var(--radius)',
-                        background: r.is_urgent && r.status === 'pending' ? 'var(--danger-bg)' : 'var(--surface-alt)',
-                        border: `1px solid ${r.is_urgent && r.status === 'pending' ? 'var(--danger-border)' : 'var(--border)'}`,
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: 12,
-                        flexWrap: 'wrap',
-                      }}
-                    >
+                    <div key={r.id} className="us-list-row">
                       <div>
-                        <strong>
-                          {r.is_urgent ? '🚨 URGENT · ' : ''}
-                          {r.blood_type} ({r.units} units) — {r.requester_name}
-                        </strong>
-                        <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+                        <div className="us-row-title">
+                          <span>{r.blood_type}</span>
+                          <span className="us-meta">· {r.units} unit(s)</span>
+                          {r.is_urgent && r.status === 'pending' && (
+                            <span className="us-badge-urgent">Urgent</span>
+                          )}
+                        </div>
+                        <div className="us-row-sub">
                           {r.center_name || 'Center'} · {r.location_address || ''}
                         </div>
                       </div>
-                      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                        <Link to={`/request/${r.id}`} className="nav-btn nav-btn-ghost" style={{ border: '1px solid var(--border)' }}>
-                          🗺 Map
+                      <div className="us-row-actions">
+                        <Link to={`/request/${r.id}`} className="us-btn-outline">
+                          <MapPin size={14} strokeWidth={1.5} /> Map
                         </Link>
                         {r.phone && (
                           <a
-                            href={`https://wa.me/${String(r.phone).replace(/\D/g, '')}?text=${encodeURIComponent(`BloodSync Alert: ${r.units} unit(s) of ${r.blood_type} request status is ${String(r.status).toUpperCase()}.`)}`}
+                            href={`https://wa.me/${String(r.phone).replace(/\D/g, '')}?text=${encodeURIComponent(`BloodSync: ${r.units} unit(s) of ${r.blood_type} is ${r.status}.`)}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="nav-btn nav-btn-ghost"
-                            style={{ border: '1px solid var(--success-border)', color: 'var(--success)' }}
+                            className="us-btn-outline"
                           >
-                            💬 WhatsApp
+                            <MessageSquare size={14} strokeWidth={1.5} /> Message
                           </a>
                         )}
                         {r.status === 'pending' && role === 'bank' && (
-                          <button type="button" className="nav-btn nav-btn-primary" onClick={() => fulfillRequest(r)}>
-                            ✓ Approve &amp; Deduct
+                          <button type="button" className="us-btn-primary us-btn-sm" onClick={() => fulfillRequest(r)}>
+                            <Check size={14} strokeWidth={1.5} /> Approve
                           </button>
                         )}
                         {r.status === 'completed' && role === 'hospital' && (
-                          <button type="button" className="nav-btn nav-btn-success" onClick={() => markReceived(r)}>
-                            Mark Received
+                          <button type="button" className="us-btn-outline" onClick={() => markReceived(r)}>
+                            Mark received
                           </button>
                         )}
-                        <span style={{ fontWeight: 700, fontSize: '0.78rem', color: r.status === 'pending' ? 'var(--primary)' : 'var(--success)', textTransform: 'uppercase' }}>
-                          {r.status}
-                        </span>
+                        <span className="us-status-text">{r.status}</span>
                       </div>
                     </div>
                   ))}
                 </div>
               )}
-            </div>
+            </section>
 
-            <div className="card" style={{ padding: 24 }}>
-              <h3 style={{ marginBottom: 12 }}>💉 Donations ({allDonations.length})</h3>
-              {allDonations.length === 0 ? (
-                <p style={{ color: 'var(--text-secondary)' }}>No donations submitted yet.</p>
-              ) : (
-                <div style={{ display: 'grid', gap: 10 }}>
-                  {allDonations.map((d) => (
-                    <div
-                      key={d.id}
-                      style={{
-                        padding: 14,
-                        borderRadius: 'var(--radius)',
-                        background: 'var(--surface-alt)',
-                        border: '1px solid var(--border)',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: 12,
-                        flexWrap: 'wrap',
-                      }}
-                    >
-                      <div>
-                        <strong>
-                          {d.blood_type} ({d.units} unit) — {d.name}
-                        </strong>
-                        <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                          {d.center_name || 'Center'} · {d.phone}
+            {role !== 'hospital' && (
+              <section className="us-panel">
+                <div className="us-panel-head">
+                  <h2>Donations</h2>
+                  <span className="us-meta">{allDonations.length} total</span>
+                </div>
+                {allDonations.length === 0 ? (
+                  <p className="us-empty">No donations yet.</p>
+                ) : (
+                  <div className="us-list">
+                    {allDonations.map((d) => (
+                      <div key={d.id} className="us-list-row">
+                        <div>
+                          <div className="us-row-title">
+                            <span>{d.blood_type}</span>
+                            <span className="us-meta">· {d.units} unit(s) · {d.name}</span>
+                          </div>
+                          <div className="us-row-sub">
+                            {d.center_name || 'Center'} · {d.phone}
+                          </div>
+                        </div>
+                        <div className="us-row-actions">
+                          {d.status === 'pending' && role === 'bank' && (
+                            <button type="button" className="us-btn-primary us-btn-sm" onClick={() => verifyDonation(d)}>
+                              <Check size={14} strokeWidth={1.5} /> Verify
+                            </button>
+                          )}
+                          {d.status === 'completed' && (
+                            <Link to={`/certificate/${d.id}`} className="us-btn-outline">
+                              <FileText size={14} strokeWidth={1.5} /> Certificate
+                            </Link>
+                          )}
+                          <span className="us-status-text">{d.status}</span>
                         </div>
                       </div>
-                      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                        {d.status === 'pending' && role === 'bank' && (
-                          <button type="button" className="nav-btn nav-btn-success" onClick={() => verifyDonation(d)}>
-                            ✓ Verify &amp; Add Stock
-                          </button>
-                        )}
-                        {d.status === 'completed' && (
-                          <Link to={`/certificate/${d.id}`} className="nav-btn nav-btn-highlight">
-                            📜 Print Certificate
-                          </Link>
-                        )}
-                        <span style={{ fontWeight: 700, fontSize: '0.78rem', color: d.status === 'completed' ? 'var(--success)' : 'var(--warning)', textTransform: 'uppercase' }}>
-                          {d.status}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
           </div>
         )}
 
         {activeTab === 'notifications' && (
-          <div className="card" style={{ padding: 24 }}>
-            <h3 style={{ marginBottom: 12 }}>🔔 Notifications &amp; Dispatch Log ({notifications.length})</h3>
+          <section className="us-panel">
+            <div className="us-panel-head">
+              <h2>Alerts</h2>
+              <span className="us-meta">{notifications.length} items</span>
+            </div>
             {notifications.length === 0 ? (
-              <p style={{ color: 'var(--text-secondary)' }}>
-                No alerts yet. Submit a donation or blood request to see live notifications here.
-              </p>
+              <p className="us-empty">No alerts yet.</p>
             ) : (
-              <div style={{ display: 'grid', gap: 10 }}>
+              <div className="us-list">
                 {notifications.map((n) => (
-                  <div
-                    key={n.id}
-                    style={{
-                      padding: 14,
-                      borderRadius: 'var(--radius)',
-                      background: n.type === 'emergency' ? 'var(--danger-bg)' : 'var(--surface-alt)',
-                      border: `1px solid ${n.type === 'emergency' ? 'var(--danger-border)' : 'var(--border)'}`,
-                    }}
-                  >
-                    <strong>{n.subject}</strong>
-                    <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginTop: 4 }}>
-                      {n.message}
-                    </p>
-                    <small style={{ color: 'var(--text-muted)' }}>
-                      {new Date(n.created_at).toLocaleString()}
-                    </small>
+                  <div key={n.id} className="us-list-row">
+                    <div>
+                      <div className="us-row-title">{n.subject}</div>
+                      <div className="us-row-sub">{n.message}</div>
+                    </div>
+                    <span className="us-meta">{new Date(n.created_at).toLocaleTimeString()}</span>
                   </div>
                 ))}
               </div>
             )}
-          </div>
+          </section>
         )}
       </main>
 
       <Footer />
-    </>
+    </div>
   );
 }
