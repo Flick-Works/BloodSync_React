@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Droplet,
@@ -25,7 +25,27 @@ export default function Home() {
   const [city, setCity] = useState('All');
   const [bloodType, setBloodType] = useState('');
 
-  const bannerSrc = `${import.meta.env.BASE_URL}banner.png`;
+  const heroBgSrc = `${import.meta.env.BASE_URL}hero-bg.jpg`;
+
+  useEffect(() => {
+    const els = document.querySelectorAll('.lp-reveal');
+    if (!els.length) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.14 }
+    );
+
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
 
   function handleSearch(e) {
     e.preventDefault();
@@ -92,9 +112,13 @@ export default function Home() {
         </div>
       </header>
 
-      <main className="lp-main">
-        <section className="lp-hero">
-          <div className="lp-hero-copy">
+      <section
+        className="lp-hero-bg-wrap"
+        style={{ backgroundImage: `url(${heroBgSrc})` }}
+      >
+        <div className="lp-hero-scrim" />
+        <div className="lp-hero-inner">
+          <div className="lp-hero-copy lp-reveal is-visible">
             <span className="lp-kicker">Blood donation and dispatch network</span>
             <h1>Connect donors, hospitals, and blood banks in one place</h1>
             <p className="lp-lede">
@@ -148,23 +172,27 @@ export default function Home() {
               </Link>
             </div>
           </div>
+        </div>
 
-          <div className="lp-hero-visual">
-            <img
-              src={bannerSrc}
-              alt="BloodSync connecting donors, hospitals, and blood banks"
-            />
-          </div>
-        </section>
+        <a
+          href="https://github.com/Flick-Works"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="lp-hero-credit"
+        >
+          @Flick-Works
+        </a>
+      </section>
 
-        <section className="lp-portals">
+      <main className="lp-main">
+        <section className="lp-portals lp-reveal">
           <div className="lp-section-head">
             <h2>Choose your workspace</h2>
             <p>Dedicated tools for donors, hospital teams, and blood banks.</p>
           </div>
 
           <div className="lp-portal-grid">
-            <Link to="/login?role=user" className="lp-portal-card">
+            <Link to="/login?role=user" className="lp-portal-card lp-reveal" style={{ transitionDelay: '60ms' }}>
               <Heart size={18} strokeWidth={1.5} className="lp-icon" />
               <h3>Donor and recipient</h3>
               <p>Request blood, schedule donations, and print verified certificates.</p>
@@ -173,7 +201,7 @@ export default function Home() {
               </span>
             </Link>
 
-            <Link to="/login?role=hospital" className="lp-portal-card">
+            <Link to="/login?role=hospital" className="lp-portal-card lp-reveal" style={{ transitionDelay: '140ms' }}>
               <Building2 size={18} strokeWidth={1.5} className="lp-icon" />
               <h3>Hospital</h3>
               <p>Submit urgent blood requests and confirm delivery status in one queue.</p>
@@ -182,7 +210,7 @@ export default function Home() {
               </span>
             </Link>
 
-            <Link to="/login?role=bank" className="lp-portal-card">
+            <Link to="/login?role=bank" className="lp-portal-card lp-reveal" style={{ transitionDelay: '220ms' }}>
               <Activity size={18} strokeWidth={1.5} className="lp-icon" />
               <h3>Blood bank</h3>
               <p>Update unit inventory, verify donations, and approve dispatch requests.</p>
@@ -193,7 +221,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="lp-features">
+        <section className="lp-features lp-reveal">
           <div className="lp-feature-item">
             <MapPin size={16} strokeWidth={1.5} />
             <div>
