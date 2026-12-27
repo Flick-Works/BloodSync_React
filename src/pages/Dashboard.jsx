@@ -578,14 +578,6 @@ export default function Dashboard({ role }) {
               <FileText size={16} strokeWidth={1.5} />
               <span>Verify certificate</span>
             </Link>
-            <button
-              type="button"
-              onClick={() => setActiveTab('profile')}
-              className={`us-side-item ${activeTab === 'profile' ? 'is-active' : ''}`}
-            >
-              <User size={16} strokeWidth={1.5} />
-              <span>Profile</span>
-            </button>
             <button type="button" onClick={handleExportCsv} className="us-side-item">
               <Download size={16} strokeWidth={1.5} />
               <span>Export CSV</span>
@@ -594,10 +586,22 @@ export default function Dashboard({ role }) {
         </div>
 
         <div className="us-side-footer">
-          <div className="us-user-chip">
+          <button
+            type="button"
+            className="us-user-chip"
+            onClick={() => setActiveTab('profile')}
+            title="Edit profile"
+            style={{
+              width: '100%',
+              textAlign: 'left',
+              cursor: 'pointer',
+              borderColor: activeTab === 'profile' ? '#bfdbfe' : '#e5e7eb',
+              background: activeTab === 'profile' ? '#eff6ff' : '#f9fafb',
+            }}
+          >
             <strong>{profile?.name || user?.email?.split('@')[0] || 'User'}</strong>
             <span>{role} account</span>
-          </div>
+          </button>
           <button type="button" onClick={handleLogout} className="us-side-item">
             <LogOut size={16} strokeWidth={1.5} />
             <span>Sign out</span>
