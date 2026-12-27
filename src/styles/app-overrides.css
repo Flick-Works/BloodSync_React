@@ -2286,18 +2286,45 @@ body:has(.auth-layout) {
   color: #2563eb;
 }
 
-/* Smooth Scroll Reveal Animations */
+.lp-hero-bg-layer {
+  position: absolute;
+  inset: -10% 0 0 0;
+  background-size: cover;
+  background-position: right center;
+  background-repeat: no-repeat;
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* Smooth 3D Scroll Reveal Animations */
+.lp-portals,
+.lp-features {
+  perspective: 1200px;
+}
+
 .lp-reveal {
   opacity: 0;
-  transform: translateY(22px);
-  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: perspective(1200px) translate3d(0, 34px, -48px) rotateX(14deg);
+  transform-origin: center bottom;
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 
 .lp-reveal.is-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg);
+}
+
+.lp-portal-card {
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease, border-color 0.2s ease !important;
+}
+
+.lp-portal-card:hover {
+  transform: perspective(1000px) translate3d(0, -6px, 14px) rotateX(3deg) !important;
+  box-shadow: 0 18px 36px rgba(15, 23, 42, 0.08) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

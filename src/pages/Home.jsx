@@ -24,8 +24,22 @@ export default function Home() {
   const [modalOpen, setModalOpen] = useState(false);
   const [city, setCity] = useState('All');
   const [bloodType, setBloodType] = useState('');
+  const [scrollY, setScrollY] = useState(0);
 
   const heroBgSrc = `${import.meta.env.BASE_URL}hero-bg.jpg`;
+
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => setScrollY(window.scrollY || 0));
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
 
   useEffect(() => {
     const els = document.querySelectorAll('.lp-reveal');
@@ -112,13 +126,22 @@ export default function Home() {
         </div>
       </header>
 
-      <section
-        className="lp-hero-bg-wrap"
-        style={{ backgroundImage: `url(${heroBgSrc})` }}
-      >
+      <section className="lp-hero-bg-wrap">
+        <div
+          className="lp-hero-bg-layer"
+          style={{
+            backgroundImage: `url(${heroBgSrc})`,
+            transform: `translate3d(0, ${Math.min(scrollY * 0.25, 140)}px, 0) scale(${1 + Math.min(scrollY * 0.00025, 0.08)})`,
+          }}
+        />
         <div className="lp-hero-scrim" />
         <div className="lp-hero-inner">
-          <div className="lp-hero-copy lp-reveal is-visible">
+          <div
+            className="lp-hero-copy lp-reveal is-visible"
+            style={{
+              transform: `perspective(1100px) translate3d(0, ${Math.min(scrollY * -0.08, 0)}px, 0) rotateX(${Math.min(scrollY * 0.025, 8)}deg)`,
+            }}
+          >
             <span className="lp-kicker">Blood donation and dispatch network</span>
             <h1>Connect donors, hospitals, and blood banks in one place</h1>
             <p className="lp-lede">
