@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { SEED_CITIES } from '../data/seedData';
+import SearchableCitySelect from '../components/SearchableCitySelect';
 import Footer from '../components/Footer';
 
 export default function Home() {
@@ -151,18 +152,11 @@ export default function Home() {
 
             <form className="lp-search-card" onSubmit={handleSearch}>
               <div className="lp-search-row">
-                <select
+                <SearchableCitySelect
+                  cities={SEED_CITIES}
                   value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  aria-label="Choose a city"
-                >
-                  <option value="All">All cities</option>
-                  {SEED_CITIES.map((ct) => (
-                    <option key={ct} value={ct}>
-                      {ct}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setCity}
+                />
                 <select
                   value={bloodType}
                   onChange={(e) => setBloodType(e.target.value)}

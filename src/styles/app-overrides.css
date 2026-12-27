@@ -2238,7 +2238,8 @@ body:has(.auth-layout) {
   background-position: right center;
   background-repeat: no-repeat;
   border-bottom: 1px solid #e2e8f0;
-  overflow: hidden;
+  overflow: visible;
+  z-index: 10;
 }
 
 .lp-hero-scrim {
@@ -2333,6 +2334,112 @@ body:has(.auth-layout) {
     transform: none;
     transition: none;
   }
+}
+
+/* Custom Searchable City Dropdown (replaces native OS select) */
+.cs-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.cs-input-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cs-input-box.is-open,
+.cs-input-box:focus-within {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.cs-input-box input {
+  flex: 1;
+  min-width: 0;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: #1e293b;
+  font-size: 0.92rem;
+  font-family: inherit;
+  padding: 0 !important;
+  height: 100% !important;
+}
+
+.cs-icon,
+.cs-chev {
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.cs-chev {
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.cs-chev.is-open {
+  transform: rotate(180deg);
+}
+
+.cs-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  max-height: 240px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.1);
+}
+
+.cs-option {
+  padding: 9px 10px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  color: #1e293b;
+  cursor: pointer;
+}
+
+.cs-option:hover {
+  background: #f1f5f9;
+}
+
+.cs-option.is-selected {
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.cs-empty {
+  padding: 10px;
+  font-size: 0.86rem;
+  color: #64748b;
+  text-align: center;
+}
+
+/* Kill any legacy red focus ring on landing page search select */
+.lp-search-row select {
+  border-radius: 8px !important;
+  outline: none !important;
+}
+
+.lp-search-row select:focus {
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
 }
 
 /* Global Skeleton Shimmer Loading */
