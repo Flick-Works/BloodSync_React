@@ -414,7 +414,7 @@ export default function Dashboard({ role }) {
             </Link>
             <Link to="/verify" className="us-side-item">
               <FileText size={16} strokeWidth={1.5} />
-              <span>Verify cert</span>
+              <span>Verify certificate</span>
             </Link>
             <button type="button" onClick={handleExportCsv} className="us-side-item">
               <Download size={16} strokeWidth={1.5} />
