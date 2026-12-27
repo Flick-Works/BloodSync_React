@@ -408,10 +408,6 @@ export default function Dashboard({ role }) {
 
           <div className="us-side-section">
             <span className="us-side-label">Directory</span>
-            <Link to="/" className="us-side-item">
-              <Home size={16} strokeWidth={1.5} />
-              <span>Home</span>
-            </Link>
             <Link to="/centers" className="us-side-item">
               <MapPin size={16} strokeWidth={1.5} />
               <span>Centers</span>
