@@ -1,0 +1,33 @@
+<svg width="1100" height="260" viewBox="0 0 1100 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1100" height="260" rx="16" fill="#0f172a"/>
+  <text x="40" y="42" fill="#f8fafc" font-family="Inter, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="700">Defense-in-Depth Security Flow (Hardening V4 + V5)</text>
+  <text x="40" y="64" fill="#94a3b8" font-family="Inter, -apple-system, Segoe UI, sans-serif" font-size="13">Every privileged state transition is enforced inside PostgreSQL — never trusted on the client.</text>
+
+  <!-- Step 1 -->
+  <rect x="40" y="96" width="230" height="128" rx="10" fill="#1e293b" stroke="#334155"/>
+  <text x="60" y="124" fill="#60a5fa" font-family="Inter, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="700">01 · SIGNUP &amp; ROLE</text>
+  <text x="60" y="150" fill="#f8fafc" font-family="Inter, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="600">Default role = user</text>
+  <text x="60" y="174" fill="#94a3b8" font-family="Inter, -apple-system, Segoe UI, sans-serif" font-size="12">Centers wait in 'pending' until</text>
+  <text x="60" y="192" fill="#94a3b8" font-family="Inter, -apple-system, Segoe UI, sans-serif" font-size="12">approved by an admin RPC.</text>
+
+  <!-- Step 2 -->
+  <rect x="298" y="96" width="230" height="128" rx="10" fill="#1e293b" stroke="#334155"/>
+  <text x="318" y="124" fill="#34d399" font-family="Inter, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="700">02 · REQUEST LIFECYCLE</text>
+  <text x="318" y="150" fill="#f8fafc" font-family="Inter, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="600">pending → completed → received</text>
+  <text x="318" y="174" fill="#94a3b8" font-family="Inter, -apple-system, Segoe UI, sans-serif" font-size="12">Direct UPDATE revoked from</text>
+  <text x="318" y="192" fill="#94a3b8" font-family="Inter, -apple-system, Segoe UI, sans-serif" font-size="12">PUBLIC, anon &amp; authenticated.</text>
+
+  <!-- Step 3 -->
+  <rect x="556" y="96" width="230" height="128" rx="10" fill="#1e293b" stroke="#334155"/>
+  <text x="576" y="124" fill="#fbbf24" font-family="Inter, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="700">03 · ATOMIC INVENTORY</text>
+  <text x="576" y="150" fill="#f8fafc" font-family="Inter, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="600">FOR UPDATE Row Lock</text>
+  <text x="576" y="174" fill="#94a3b8" font-family="Inter, -apple-system, Segoe UI, sans-serif" font-size="12">Stock changes &amp; audit logs run</text>
+  <text x="576" y="192" fill="#94a3b8" font-family="Inter, -apple-system, Segoe UI, sans-serif" font-size="12">atomically inside RPCs only.</text>
+
+  <!-- Step 4 -->
+  <rect x="814" y="96" width="246" height="128" rx="10" fill="#1e293b" stroke="#334155"/>
+  <text x="834" y="124" fill="#f87171" font-family="Inter, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="700">04 · PUBLIC DIRECTORY</text>
+  <text x="834" y="150" fill="#f8fafc" font-family="Inter, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="600">public_centers_view</text>
+  <text x="834" y="174" fill="#94a3b8" font-family="Inter, -apple-system, Segoe UI, sans-serif" font-size="12">Exposes only approved center</text>
+  <text x="834" y="192" fill="#94a3b8" font-family="Inter, -apple-system, Segoe UI, sans-serif" font-size="12">info — zero emails or DOBs.</text>
+</svg>
