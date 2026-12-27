@@ -93,6 +93,11 @@ export function AuthProvider({ children }) {
     setProfile(null);
   }
 
+  async function refreshProfile() {
+    if (!user?.id) return null;
+    return fetchProfile(user.id);
+  }
+
   const value = {
     user,
     profile,
@@ -100,6 +105,7 @@ export function AuthProvider({ children }) {
     signIn,
     signUp,
     signOut,
+    refreshProfile,
     isSupabaseConfigured,
   };
 

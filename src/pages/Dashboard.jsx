@@ -16,9 +16,11 @@ import {
   MessageSquare,
   Clock,
   ShieldCheck,
+  User,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
+import { sanitizeText } from '../lib/security';
 import { SEED_CENTERS } from '../data/seedData';
 import {
   BLOOD_TYPES,
@@ -68,8 +70,25 @@ function playUrgentSiren() {
 }
 
 export default function Dashboard({ role }) {
-  const { user, profile, signOut } = useAuth();
+  const { user, profile, signOut, refreshProfile } = useAuth();
   const navigate = useNavigate();
+
+  const [profileForm, setProfileForm] = useState({
+    name: '',
+    phone: '',
+    city: '',
+    address: '',
+  });
+  const [savingProfile, setSavingProfile] = useState(false);
+
+  useEffect(() => {
+    setProfileForm({
+      name: profile?.name || '',
+      phone: profile?.phone || '',
+      city: profile?.city || '',
+      address: profile?.address || '',
+    });
+  }, [profile]);
 
   const defaultTab = role === 'bank' ? 'overview' : 'request';
   const [activeTab, setActiveTab] = useState(defaultTab);
@@ -458,6 +477,34 @@ export default function Dashboard({ role }) {
     stockDraft !== null &&
     BLOOD_TYPES.some((bt) => Number(stockDraft[bt] || 0) !== Number(bankStock[bt] || 0));
 
+  async function saveProfile(e) {
+    e.preventDefault();
+    if (!supabase || !user) {
+      flash('Supabase is not connected.');
+      return;
+    }
+    setSavingProfile(true);
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({
+          name: sanitizeText(profileForm.name, 100),
+          phone: sanitizeText(profileForm.phone, 24),
+          city: sanitizeText(profileForm.city, 80),
+          address: sanitizeText(profileForm.address, 200),
+        })
+        .eq('id', user.id);
+      if (error) {
+        flash(error.message || 'Could not update profile.');
+        return;
+      }
+      if (refreshProfile) await refreshProfile();
+      flash('Profile updated successfully.');
+    } finally {
+      setSavingProfile(false);
+    }
+  }
+
   function handleExportCsv() {
     exportReportCsv({
       centerName: profile?.name || 'BloodSync',
@@ -531,6 +578,14 @@ export default function Dashboard({ role }) {
               <FileText size={16} strokeWidth={1.5} />
               <span>Verify certificate</span>
             </Link>
+            <button
+              type="button"
+              onClick={() => setActiveTab('profile')}
+              className={`us-side-item ${activeTab === 'profile' ? 'is-active' : ''}`}
+            >
+              <User size={16} strokeWidth={1.5} />
+              <span>Profile</span>
+            </button>
             <button type="button" onClick={handleExportCsv} className="us-side-item">
               <Download size={16} strokeWidth={1.5} />
               <span>Export CSV</span>
@@ -968,6 +1023,61 @@ export default function Dashboard({ role }) {
                 ))}
               </div>
             )}
+          </section>
+        )}
+
+        {activeTab === 'profile' && (
+          <section className="us-panel" style={{ maxWidth: 640 }}>
+            <div className="us-panel-head">
+              <h2>Edit profile</h2>
+              <span className="us-meta">{profile?.email || user?.email}</span>
+            </div>
+            <form onSubmit={saveProfile} className="us-form">
+              <label className="us-field">
+                <span>Full name / Center name</span>
+                <input
+                  type="text"
+                  value={profileForm.name}
+                  onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
+                  required
+                />
+              </label>
+
+              <div className="us-row-2">
+                <label className="us-field">
+                  <span>Phone number</span>
+                  <input
+                    type="tel"
+                    value={profileForm.phone}
+                    onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
+                    placeholder="+91 9876543210"
+                  />
+                </label>
+                <label className="us-field">
+                  <span>City</span>
+                  <input
+                    type="text"
+                    value={profileForm.city}
+                    onChange={(e) => setProfileForm({ ...profileForm, city: e.target.value })}
+                    placeholder="e.g. Ahmedabad"
+                  />
+                </label>
+              </div>
+
+              <label className="us-field">
+                <span>Address</span>
+                <input
+                  type="text"
+                  value={profileForm.address}
+                  onChange={(e) => setProfileForm({ ...profileForm, address: e.target.value })}
+                  placeholder="Street, area, landmark"
+                />
+              </label>
+
+              <button type="submit" className="us-btn-primary" disabled={savingProfile}>
+                {savingProfile ? 'Saving...' : 'Save profile'}
+              </button>
+            </form>
           </section>
         )}
       </main>
