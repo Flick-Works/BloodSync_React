@@ -43,8 +43,13 @@ export default function Login() {
     setSubmitting(true);
     try {
       const { profile } = await signIn(email.trim(), password);
-      const targetRole = profile?.role || role || 'user';
-      navigate(`/${targetRole}`, { replace: true });
+      if (!profile || !profile.role) {
+        setError(
+          'Signed in successfully, but your profile could not be loaded from Supabase. Ensure your user exists in public.profiles and RLS allows SELECT for auth.uid() = id.'
+        );
+        return;
+      }
+      navigate(`/${profile.role}`, { replace: true });
     } catch (err) {
       setError(err.message || 'Login failed. Please check your credentials.');
     } finally {
