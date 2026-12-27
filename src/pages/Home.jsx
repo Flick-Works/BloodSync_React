@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { SEED_CITIES } from '../data/seedData';
 import Footer from '../components/Footer';
 
 export default function Home() {
@@ -107,11 +108,11 @@ export default function Home() {
                   aria-label="Choose a city"
                 >
                   <option value="All">All cities</option>
-                  <option value="Ahmedabad">Ahmedabad</option>
-                  <option value="Surat">Surat</option>
-                  <option value="Vadodara">Vadodara</option>
-                  <option value="Rajkot">Rajkot</option>
-                  <option value="Mumbai">Mumbai</option>
+                  {SEED_CITIES.map((ct) => (
+                    <option key={ct} value={ct}>
+                      {ct}
+                    </option>
+                  ))}
                 </select>
                 <select
                   value={bloodType}

@@ -1,39 +1,41 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { SEED_CENTERS, SEED_CITIES } from '../data/seedData';
+import {
+  BLOOD_TYPES,
+  findAvailableCenters,
+  getCompatibleDonorTypes,
+} from '../lib/bloodLogic';
 import Footer from '../components/Footer';
 
 export default function Centers() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [city, setCity] = useState(searchParams.get('city') || 'All');
   const [bloodType, setBloodType] = useState(searchParams.get('blood_type') || '');
-  const [centers, setCenters] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [units, setUnits] = useState(Number(searchParams.get('units') || 1));
+  const [roleFilter, setRoleFilter] = useState('all');
+  const [searchText, setSearchText] = useState('');
+  const [coords, setCoords] = useState(null);
+  const [gpsStatus, setGpsStatus] = useState('');
+  const [allCenters, setAllCenters] = useState(SEED_CENTERS);
 
   useEffect(() => {
-    async function loadCenters() {
-      setLoading(true);
-      if (!supabase) {
-        setCenters([]);
-        setLoading(false);
-        return;
-      }
-
-      let query = supabase
+    async function loadLiveCenters() {
+      if (!supabase) return;
+      const { data: liveProfiles } = await supabase
         .from('profiles')
-        .select('id, name, role, city, address, phone')
-        .in('role', ['bank', 'hospital'])
-        .order('city', { ascending: true })
-        .order('name', { ascending: true });
+        .select('id, name, role, city, address, phone, latitude, longitude')
+        .in('role', ['bank', 'hospital']);
 
-      if (city && city !== 'All') {
-        query = query.ilike('city', city);
-      }
-
-      const { data: centerRows } = await query;
       const { data: invRows } = await supabase
         .from('inventory')
         .select('center_id, blood_type, units');
+
+      if (!liveProfiles || liveProfiles.length === 0) {
+        setAllCenters(SEED_CENTERS);
+        return;
+      }
 
       const invMap = {};
       (invRows || []).forEach((r) => {
@@ -41,25 +43,66 @@ export default function Centers() {
         invMap[r.center_id][r.blood_type] = r.units;
       });
 
-      let enriched = (centerRows || []).map((c) => ({
-        ...c,
-        stock: invMap[c.id] || {},
+      const mergedLive = liveProfiles.map((p) => ({
+        ...p,
+        isLive: true,
+        stock: invMap[p.id] || {},
       }));
 
-      if (bloodType) {
-        enriched = enriched.filter((c) => (c.stock[bloodType] || 0) > 0);
-      }
-
-      setCenters(enriched);
-      setLoading(false);
+      setAllCenters([...mergedLive, ...SEED_CENTERS]);
     }
+    loadLiveCenters();
+  }, []);
 
-    loadCenters();
-  }, [city, bloodType]);
+  function locateMe() {
+    if (!navigator.geolocation) {
+      setGpsStatus('Geolocation not supported in this browser.');
+      return;
+    }
+    setGpsStatus('Detecting GPS location...');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setGpsStatus('Sorted by nearest distance (Haversine GPS).');
+      },
+      () => {
+        setGpsStatus('Could not access GPS permission.');
+      }
+    );
+  }
+
+  const results = useMemo(() => {
+    let filtered = findAvailableCenters({
+      centers: allCenters,
+      city,
+      bloodType,
+      units: Math.max(1, units || 1),
+      lat: coords?.lat ?? null,
+      lng: coords?.lng ?? null,
+    });
+
+    if (roleFilter !== 'all') {
+      filtered = filtered.filter((c) => c.role === roleFilter);
+    }
+    if (searchText.trim()) {
+      const q = searchText.trim().toLowerCase();
+      filtered = filtered.filter(
+        (c) =>
+          c.name?.toLowerCase().includes(q) ||
+          c.city?.toLowerCase().includes(q) ||
+          c.address?.toLowerCase().includes(q)
+      );
+    }
+    return filtered;
+  }, [allCenters, city, bloodType, units, coords, roleFilter, searchText]);
 
   function applyFilter(e) {
     e.preventDefault();
-    setSearchParams({ city, blood_type: bloodType });
+    setSearchParams({
+      city,
+      blood_type: bloodType,
+      units: String(Math.max(1, units || 1)),
+    });
   }
 
   return (
@@ -82,70 +125,193 @@ export default function Centers() {
       <main className="page-wrapper user-dashboard">
         <div className="page-header">
           <div>
-            <span className="dashboard-eyebrow">PUBLIC DIRECTORY</span>
+            <span className="dashboard-eyebrow">
+              PUBLIC DIRECTORY · ABO/RH COMPATIBILITY &amp; GPS
+            </span>
             <h1>Find Blood Centers</h1>
-            <p>Browse registered hospitals and blood banks across cities.</p>
+            <p>
+              Browse {allCenters.length} registered hospitals and blood banks across
+              Gujarat with live compatibility matching.
+            </p>
           </div>
           <div className="dashboard-status">
-            <span></span> {centers.length} Centers Found
+            <span></span> {results.length} Centers Matched
           </div>
         </div>
 
-        <form className="home-center-search" style={{ marginBottom: 28, maxWidth: '100%' }} onSubmit={applyFilter}>
-          <div className="home-center-search-fields">
-            <select value={city} onChange={(e) => setCity(e.target.value)} aria-label="Filter by city">
+        <form
+          className="home-center-search"
+          style={{ marginBottom: 20, maxWidth: '100%' }}
+          onSubmit={applyFilter}
+        >
+          <div
+            className="home-center-search-fields"
+            style={{ gridTemplateColumns: '1.2fr 1fr 0.7fr 0.9fr auto' }}
+          >
+            <input
+              type="text"
+              placeholder="Search name or area..."
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              aria-label="Search centers"
+            />
+            <select value={city} onChange={(e) => setCity(e.target.value)} aria-label="City">
               <option value="All">All cities</option>
-              <option value="Ahmedabad">Ahmedabad</option>
-              <option value="Surat">Surat</option>
-              <option value="Vadodara">Vadodara</option>
-              <option value="Rajkot">Rajkot</option>
-              <option value="Mumbai">Mumbai</option>
+              {SEED_CITIES.map((ct) => (
+                <option key={ct} value={ct}>
+                  {ct}
+                </option>
+              ))}
             </select>
-            <select value={bloodType} onChange={(e) => setBloodType(e.target.value)} aria-label="Filter by blood type">
-              <option value="">Any blood type</option>
-              <option>O+</option><option>O-</option>
-              <option>A+</option><option>A-</option>
-              <option>B+</option><option>B-</option>
-              <option>AB+</option><option>AB-</option>
+            <select
+              value={bloodType}
+              onChange={(e) => setBloodType(e.target.value)}
+              aria-label="Blood type"
+            >
+              <option value="">Any type</option>
+              {BLOOD_TYPES.map((bt) => (
+                <option key={bt} value={bt}>
+                  {bt}
+                </option>
+              ))}
             </select>
-            <button type="submit">Apply Filter ↗</button>
+            <select
+              value={roleFilter}
+              onChange={(e) => setRoleFilter(e.target.value)}
+              aria-label="Center role"
+            >
+              <option value="all">All centers</option>
+              <option value="bank">Blood Banks</option>
+              <option value="hospital">Hospitals</option>
+            </select>
+            <button type="submit">Search ↗</button>
           </div>
         </form>
 
-        {loading ? (
-          <div className="card" style={{ padding: 32, textAlign: 'center' }}>
-            Loading blood centers...
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 12,
+            flexWrap: 'wrap',
+            marginBottom: 20,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <button type="button" className="nav-btn nav-btn-highlight" onClick={locateMe}>
+              📍 Sort by Nearest GPS
+            </button>
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
+              Units needed:
+              <input
+                type="number"
+                min={1}
+                max={20}
+                value={units}
+                onChange={(e) => setUnits(Number(e.target.value))}
+                style={{ width: 64, padding: '6px 8px', borderRadius: 8, border: '1px solid var(--border)' }}
+              />
+            </label>
+            {gpsStatus && (
+              <span style={{ fontSize: '0.82rem', color: 'var(--success)', fontWeight: 600 }}>
+                {gpsStatus}
+              </span>
+            )}
           </div>
-        ) : centers.length === 0 ? (
-          <div className="card" style={{ padding: 32, textAlign: 'center' }}>
-            <h3 style={{ marginBottom: 8 }}>No centers registered yet</h3>
-            <p style={{ color: 'var(--text-secondary)' }}>
-              Register a <strong>Hospital</strong> or <strong>Blood Bank</strong> account to see it listed here live!
-            </p>
-          </div>
-        ) : (
-          <div className="portal-grid">
-            {centers.map((c) => (
-              <div key={c.id} className="portal-card">
-                <div className="portal-card-top">
-                  <span className="portal-icon">{c.role === 'bank' ? '⌂' : '✚'}</span>
-                  <span className="portal-card-number">{c.role.toUpperCase()}</span>
-                </div>
-                <h3 style={{ fontSize: '1.25rem' }}>{c.name}</h3>
-                <p>
-                  {c.city ? `📍 ${c.city}` : 'Location pending'}
-                  {c.address ? ` — ${c.address}` : ''}
-                  {c.phone ? ` · 📞 ${c.phone}` : ''}
-                </p>
-                {bloodType && (
-                  <span className="portal-link">
-                    {bloodType}: {c.stock[bloodType] || 0} units
-                  </span>
+          {bloodType && (
+            <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+              ABO/Rh Compatible with <strong>{bloodType}</strong>:{' '}
+              {getCompatibleDonorTypes(bloodType).join(', ')}
+            </span>
+          )}
+        </div>
+
+        <div className="portal-grid">
+          {results.map((c) => (
+            <div key={`${c.isLive ? 'live' : 'seed'}-${c.id}`} className="portal-card">
+              <div className="portal-card-top">
+                <span className="portal-icon">{c.role === 'bank' ? '⌂' : '✚'}</span>
+                <span className="portal-card-number">
+                  {c.role.toUpperCase()}
+                  {c.distanceKm != null ? ` · ${c.distanceKm} km` : ''}
+                </span>
+              </div>
+              <h3 style={{ fontSize: '1.15rem', marginBottom: 6 }}>{c.name}</h3>
+              <p style={{ marginBottom: 12 }}>
+                📍 {c.city}
+                {c.address ? ` — ${c.address}` : ''}
+                <br />
+                {c.phone ? `📞 ${c.phone}` : ''}
+              </p>
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(4, 1fr)',
+                  gap: 6,
+                  marginBottom: 12,
+                }}
+              >
+                {BLOOD_TYPES.map((bt) => {
+                  const qty = Number(c.stock?.[bt] || 0);
+                  const isMatch = bloodType && c.matchedType === bt;
+                  return (
+                    <div
+                      key={bt}
+                      style={{
+                        padding: '5px 4px',
+                        borderRadius: 8,
+                        textAlign: 'center',
+                        fontSize: '0.74rem',
+                        fontWeight: 700,
+                        background: isMatch
+                          ? 'var(--success-bg)'
+                          : qty < 10
+                          ? 'var(--danger-bg)'
+                          : 'var(--surface-alt)',
+                        border: `1px solid ${
+                          isMatch
+                            ? 'var(--success-border)'
+                            : qty < 10
+                            ? 'var(--danger-border)'
+                            : 'var(--border)'
+                        }`,
+                        color: isMatch
+                          ? 'var(--success)'
+                          : qty < 10
+                          ? 'var(--primary)'
+                          : 'var(--text)',
+                      }}
+                    >
+                      {bt}: {qty}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                {c.phone ? (
+                  <a href={`tel:${c.phone}`} className="portal-link">
+                    Call Center ↗
+                  </a>
+                ) : (
+                  <span />
+                )}
+                {c.latitude && c.longitude && (
+                  <a
+                    href={`https://www.google.com/maps/dir/?api=1&destination=${c.latitude},${c.longitude}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="portal-link"
+                  >
+                    Directions ↗
+                  </a>
                 )}
               </div>
-            ))}
-          </div>
-        )}
+            </div>
+          ))}
+        </div>
       </main>
 
       <Footer />
