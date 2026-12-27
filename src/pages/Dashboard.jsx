@@ -523,7 +523,7 @@ export default function Dashboard({ role }) {
           </section>
         )}
 
-        {activeTab === 'donate' && (
+        {activeTab === 'donate' && role === 'user' && (
           <div className="us-split">
             <section className="us-panel">
               <div className="us-panel-head">
