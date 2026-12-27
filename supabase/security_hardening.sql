@@ -1,10 +1,11 @@
 -- =====================================================================
--- BloodSync — Security Hardening Patch V2
+-- BloodSync — Final Security Hardening Migration (V3)
 -- Safe to run on your EXISTING Supabase database via SQL Editor -> Run
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
--- FIX 1 (HIGH): Prevent Client Role Escalation (still allows SQL Editor/admin)
+-- 1. Prevent Client Role Escalation (using auth.role() helper)
+--    Blocks browser sessions ('authenticated'/'anon'); allows SQL Editor/admin.
 -- ---------------------------------------------------------------------
 create or replace function public.prevent_profile_role_change()
 returns trigger
@@ -13,10 +14,8 @@ security definer
 set search_path = public
 as $$
 begin
-  -- Block role changes originating from browser JWT sessions ('authenticated' / 'anon'),
-  -- while still allowing legitimate admin promotion from SQL Editor / service_role.
   if new.role is distinct from old.role
-     and coalesce(current_setting('request.jwt.claim.role', true), '') in ('authenticated', 'anon') then
+     and coalesce(auth.role(), '') in ('authenticated', 'anon') then
     raise exception 'Changing role is not allowed from client requests.';
   end if;
   return new;
@@ -28,7 +27,8 @@ create trigger trg_prevent_profile_role_change
   before update on public.profiles
   for each row execute function public.prevent_profile_role_change();
 
--- Restrict self-signup to 'user' by default (verified hospitals/banks approved by admin)
+-- Restrict self-signup to 'user' by default.
+-- Promote verified hospitals/banks manually via Supabase SQL Editor (admin approval).
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
@@ -52,15 +52,84 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------
--- FIX 2 (HIGH): Restrict Request Status Transitions to Safe RPCs
+-- 2. Revoke direct UPDATE on public.requests from PUBLIC, anon, authenticated
+--    All status changes must go through the SECURITY DEFINER RPCs below.
 -- ---------------------------------------------------------------------
 drop policy if exists "Requesters or assigned centers can update requests" on public.requests;
 drop policy if exists "Only assigned centers can update requests" on public.requests;
 
--- Revoke direct UPDATE so status transitions MUST go through RPCs below
-revoke update on public.requests from authenticated, anon;
+revoke update on table public.requests from public, anon, authenticated;
 
--- Restricted RPC: requester can ONLY transition completed -> received
+-- ---------------------------------------------------------------------
+-- 3. Hardened RPC: fulfill_blood_request (IS DISTINCT FROM auth.uid())
+-- ---------------------------------------------------------------------
+create or replace function public.fulfill_blood_request(p_request_id bigint)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_req public.requests%rowtype;
+  v_old_units integer;
+  v_new_units integer;
+begin
+  select * into v_req
+  from public.requests
+  where id = p_request_id
+  for update;
+
+  if not found then
+    return jsonb_build_object('ok', false, 'error', 'Request not found');
+  end if;
+
+  if v_req.center_id is distinct from auth.uid() then
+    return jsonb_build_object('ok', false, 'error', 'Unauthorized');
+  end if;
+
+  if v_req.status <> 'pending' then
+    return jsonb_build_object('ok', false, 'error', 'Request is already processed');
+  end if;
+
+  select units into v_old_units
+  from public.inventory
+  where center_id = v_req.center_id
+    and blood_type = v_req.blood_type
+  for update;
+
+  if not found or v_old_units < v_req.units then
+    return jsonb_build_object('ok', false, 'error', 'Insufficient blood units');
+  end if;
+
+  v_new_units := v_old_units - v_req.units;
+
+  update public.inventory
+  set units = v_new_units, updated_at = now()
+  where center_id = v_req.center_id
+    and blood_type = v_req.blood_type;
+
+  update public.requests
+  set status = 'completed'
+  where id = p_request_id;
+
+  insert into public.inventory_logs (center_id, blood_type, old_units, new_units, action)
+  values (v_req.center_id, v_req.blood_type, v_old_units, v_new_units, 'request_fulfilled');
+
+  return jsonb_build_object(
+    'ok', true,
+    'request_id', p_request_id,
+    'blood_type', v_req.blood_type,
+    'new_units', v_new_units
+  );
+end;
+$$;
+
+revoke all on function public.fulfill_blood_request(bigint) from public, anon;
+grant execute on function public.fulfill_blood_request(bigint) to authenticated;
+
+-- ---------------------------------------------------------------------
+-- 4. Hardened RPC: mark_request_received (IS DISTINCT FROM auth.uid())
+-- ---------------------------------------------------------------------
 create or replace function public.mark_request_received(p_request_id bigint)
 returns jsonb
 language plpgsql
@@ -79,7 +148,7 @@ begin
     return jsonb_build_object('ok', false, 'error', 'Request not found');
   end if;
 
-  if v_req.user_id <> auth.uid() then
+  if v_req.user_id is distinct from auth.uid() then
     return jsonb_build_object('ok', false, 'error', 'Unauthorized');
   end if;
 
@@ -95,15 +164,11 @@ begin
 end;
 $$;
 
--- Explicitly revoke PUBLIC/anon execute permissions on both RPCs
 revoke all on function public.mark_request_received(bigint) from public, anon;
 grant execute on function public.mark_request_received(bigint) to authenticated;
 
-revoke all on function public.fulfill_blood_request(bigint) from public, anon;
-grant execute on function public.fulfill_blood_request(bigint) to authenticated;
-
 -- ---------------------------------------------------------------------
--- FIX 3 (MEDIUM): Minimize Public Profile Data Exposure
+-- 5. Minimize Public Profile Exposure via safe view
 -- ---------------------------------------------------------------------
 drop policy if exists "Public can view blood banks and hospitals" on public.profiles;
 

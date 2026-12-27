@@ -333,10 +333,24 @@ export default function Dashboard({ role }) {
     flash(`Approved and deducted ${req.units} unit(s) of ${req.blood_type}.`);
   }
 
-  function markReceived(req) {
-    setDemoRequests((prev) =>
-      prev.map((r) => (r.id === req.id ? { ...r, status: 'received' } : r))
-    );
+  async function markReceived(req) {
+    const isLiveDbRow = liveRequests.some((r) => r.id === req.id);
+    if (supabase && isLiveDbRow) {
+      const { data, error } = await supabase.rpc('mark_request_received', {
+        p_request_id: req.id,
+      });
+      if (error || !data?.ok) {
+        flash(error?.message || data?.error || 'Could not mark request as received.');
+        return;
+      }
+      setLiveRequests((prev) =>
+        prev.map((r) => (r.id === req.id ? { ...r, status: 'received' } : r))
+      );
+    } else {
+      setDemoRequests((prev) =>
+        prev.map((r) => (r.id === req.id ? { ...r, status: 'received' } : r))
+      );
+    }
     pushNotification(
       'Delivery confirmed',
       `${req.requester_name} confirmed receipt of ${req.units} unit(s) of ${req.blood_type}.`
