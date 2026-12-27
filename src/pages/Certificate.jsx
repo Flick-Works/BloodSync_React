@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Droplet, Printer, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Printer } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { formatCertId } from './VerifyCertificate';
 
@@ -64,8 +64,9 @@ export default function Certificate() {
         year: 'numeric',
       });
 
-  const centerName =
-    donation.center_name || 'Ahmedabad Red Cross Blood Centre';
+  const centerName = donation.center_name || 'Ahmedabad Red Cross Blood Centre';
+  const donorName = donation.name || 'Voluntary Blood Donor';
+  const certId = formatCertId(donation.id);
 
   return (
     <div className="cert-page">
@@ -84,60 +85,65 @@ export default function Certificate() {
         </button>
       </div>
 
-      <article className="cert-sheet">
-        <div className="cert-frame">
-          <header className="cert-head">
-            <div className="cert-org">
-              <span className="cert-logo-mark">
-                <Droplet size={18} strokeWidth={1.75} />
-              </span>
-              <div>
-                <strong>BloodSync</strong>
-                <span>National Blood Coordination Network</span>
-              </div>
+      <article className="cert-v2-outer">
+        <div className="cert-v2-inner">
+          <div className="cert-corner tl" />
+          <div className="cert-corner tr" />
+          <div className="cert-corner bl" />
+          <div className="cert-corner br" />
+
+          <header className="cert-v2-head">
+            <div className="cert-v2-brand">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="#9c3444" aria-hidden="true">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+              </svg>
+              <span>BloodSync</span>
             </div>
-            <div className="cert-id-box">
-              <span>Certificate ID</span>
-              <strong>{formatCertId(donation.id)}</strong>
-            </div>
+            <div className="cert-v2-subtitle">National Blood Coordination Network</div>
           </header>
 
-          <div className="cert-body">
-            <p className="cert-kicker">Certificate of Voluntary Blood Donation</p>
-            <p className="cert-lead">This certifies that</p>
-            <h1 className="cert-donor-name">
-              {donation.name || 'Voluntary Blood Donor'}
-            </h1>
-            <p className="cert-text">
-              has voluntarily donated{' '}
+          <div className="cert-v2-body">
+            <h1 className="cert-v2-title">Certificate of Appreciation</h1>
+            <p className="cert-v2-sub">Voluntary Blood Donation</p>
+
+            <p className="cert-v2-presented">This certificate is proudly presented to</p>
+            <div className="cert-v2-name">{donorName}</div>
+
+            <p className="cert-v2-desc">
+              in sincere recognition of donating{' '}
               <strong>
                 {donation.units || 1} unit{Number(donation.units || 1) > 1 ? 's' : ''} of{' '}
-                <span className="cert-bt">{donation.blood_type}</span>
+                <span className="cert-v2-bt">{donation.blood_type}</span>
               </strong>{' '}
-              whole blood on <strong>{issueDate}</strong> at
+              blood on <strong>{issueDate}</strong> at{' '}
+              <strong>{centerName}</strong>.
             </p>
-            <div className="cert-center-name">{centerName}</div>
-            <p className="cert-note">
-              Your contribution directly supports emergency care and hospital transfusions.
+            <p className="cert-v2-quote">
+              Your generosity helps save lives and strengthens community healthcare.
             </p>
           </div>
 
-          <footer className="cert-foot">
-            <div className="cert-sign">
-              <div className="cert-line" />
-              <strong>Medical Officer</strong>
+          <footer className="cert-v2-foot">
+            <div className="cert-v2-sign">
+              <div className="cert-v2-sign-line" />
+              <strong>Authorized Medical Officer</strong>
               <span>{centerName}</span>
             </div>
 
-            <div className="cert-verified">
-              <CheckCircle2 size={18} strokeWidth={1.75} />
-              <span>Verified Record</span>
+            <div className="cert-v2-seal" aria-label="Verified seal">
+              <svg width="84" height="84" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="44" fill="none" stroke="#b88d53" strokeWidth="2.5" />
+                <circle cx="50" cy="50" r="37" fill="none" stroke="#b88d53" strokeWidth="1" strokeDasharray="3 2" />
+                <path d="M50 28l6 12 13 2-9.5 9 2.3 13L50 58l-11.8 6 2.3-13-9.5-9 13-2z" fill="#b88d53" opacity="0.22" />
+                <text x="50" y="48" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#1e3a8a" fontFamily="Inter, sans-serif">VERIFIED</text>
+                <text x="50" y="60" textAnchor="middle" fontSize="8" fontWeight="600" fill="#9c3444" fontFamily="Inter, sans-serif">DONOR</text>
+              </svg>
             </div>
 
-            <div className="cert-sign">
-              <div className="cert-line" />
-              <strong>Date Issued</strong>
-              <span>{issueDate}</span>
+            <div className="cert-v2-sign">
+              <div className="cert-v2-sign-line" />
+              <strong>Certificate ID</strong>
+              <span className="cert-v2-id">{certId}</span>
             </div>
           </footer>
         </div>
