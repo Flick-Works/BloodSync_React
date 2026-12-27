@@ -1,5 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import {
+  Droplet,
+  Search,
+  MapPin,
+  Phone,
+  List,
+  Map as MapIcon,
+  Navigation,
+  Building2,
+  Activity,
+} from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { SEED_CENTERS, SEED_CITIES } from '../data/seedData';
 import {
@@ -32,7 +43,6 @@ export default function Centers() {
         return;
       }
       setLoading(true);
-
       const [
         { data: dbCenters },
         { data: dbCenterInv },
@@ -86,10 +96,10 @@ export default function Centers() {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        setGpsStatus('Sorted by nearest distance (Haversine GPS).');
+        setGpsStatus('Sorted by nearest distance.');
       },
       () => {
-        setGpsStatus('Could not access GPS permission.');
+        setGpsStatus('Location permission denied.');
       }
     );
   }
@@ -129,48 +139,43 @@ export default function Centers() {
   }
 
   return (
-    <>
-      <nav className="navbar" aria-label="Main navigation">
-        <Link to="/" className="navbar-brand">
-          <div className="logo">🩸</div>
-          BloodSync
-        </Link>
-        <div className="navbar-actions">
-          <Link to="/" className="nav-btn nav-btn-ghost">
-            ← Home
-          </Link>
-          <Link to="/login" className="nav-btn nav-btn-primary">
-            Sign In
-          </Link>
-        </div>
-      </nav>
-
-      <main className="page-wrapper user-dashboard">
-        <div className="page-header">
-          <div>
-            <span className="dashboard-eyebrow">
-              PUBLIC DIRECTORY · ABO/RH COMPATIBILITY &amp; GPS
+    <div className="lp-shell">
+      <header className="lp-header">
+        <div className="lp-header-inner">
+          <Link to="/" className="lp-brand">
+            <span className="us-brand-mark">
+              <Droplet size={16} strokeWidth={1.75} />
             </span>
-            <h1>Find Blood Centers</h1>
-            <p>
-              Browse {allCenters.length} registered hospitals and blood banks across
-              Gujarat with live compatibility matching.
-            </p>
+            <span>BloodSync</span>
+          </Link>
+          <nav className="lp-nav">
+            <Link to="/" className="lp-nav-link">
+              Home
+            </Link>
+            <Link to="/verify" className="lp-nav-link">
+              Verify certificate
+            </Link>
+            <Link to="/login" className="lp-btn-primary">
+              Sign in
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      <main className="ct-main">
+        <div className="ct-head">
+          <div>
+            <h1>Find blood centers</h1>
+            <p>Search registered hospitals and blood banks with ABO/Rh compatibility matching.</p>
           </div>
-          <div className="dashboard-status">
-            <span></span> {results.length} Centers Matched
-          </div>
+          <span className="ct-count">{results.length} centers</span>
         </div>
 
-        <form
-          className="home-center-search"
-          style={{ marginBottom: 20, maxWidth: '100%' }}
-          onSubmit={applyFilter}
-        >
-          <div className="centers-search-grid">
+        <form className="ct-search-panel" onSubmit={applyFilter}>
+          <div className="ct-search-grid">
             <input
               type="text"
-              placeholder="Search name or area..."
+              placeholder="Search center name or area"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               aria-label="Search centers"
@@ -201,63 +206,55 @@ export default function Centers() {
               aria-label="Center role"
             >
               <option value="all">All centers</option>
-              <option value="bank">Blood Banks</option>
+              <option value="bank">Blood banks</option>
               <option value="hospital">Hospitals</option>
             </select>
-            <button type="submit">Search ↗</button>
+            <button type="submit" className="lp-btn-primary lp-btn-lg">
+              <Search size={16} strokeWidth={1.75} />
+              <span>Search</span>
+            </button>
           </div>
         </form>
 
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 12,
-            flexWrap: 'wrap',
-            marginBottom: 20,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <button type="button" className="nav-btn nav-btn-highlight" onClick={locateMe}>
-              📍 Sort by Nearest GPS
+        <div className="ct-toolbar">
+          <div className="ct-toolbar-left">
+            <button type="button" className="ct-tool-btn" onClick={locateMe}>
+              <Navigation size={15} strokeWidth={1.5} />
+              <span>Sort by GPS</span>
             </button>
-            <button
-              type="button"
-              className={`nav-btn ${viewMode === 'list' ? 'nav-btn-primary' : 'nav-btn-ghost'}`}
-              style={{ border: viewMode === 'list' ? 'none' : '1px solid var(--border)' }}
-              onClick={() => setViewMode('list')}
-            >
-              ☰ List
-            </button>
-            <button
-              type="button"
-              className={`nav-btn ${viewMode === 'map' ? 'nav-btn-primary' : 'nav-btn-ghost'}`}
-              style={{ border: viewMode === 'map' ? 'none' : '1px solid var(--border)' }}
-              onClick={() => setViewMode('map')}
-            >
-              🗺 Map View
-            </button>
-            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
-              Units needed:
+            <div className="ct-view-switch">
+              <button
+                type="button"
+                className={`ct-switch-btn ${viewMode === 'list' ? 'is-active' : ''}`}
+                onClick={() => setViewMode('list')}
+              >
+                <List size={15} strokeWidth={1.5} />
+                <span>List</span>
+              </button>
+              <button
+                type="button"
+                className={`ct-switch-btn ${viewMode === 'map' ? 'is-active' : ''}`}
+                onClick={() => setViewMode('map')}
+              >
+                <MapIcon size={15} strokeWidth={1.5} />
+                <span>Map</span>
+              </button>
+            </div>
+            <label className="ct-units-label">
+              <span>Units</span>
               <input
                 type="number"
                 min={1}
                 max={20}
                 value={units}
                 onChange={(e) => setUnits(Number(e.target.value))}
-                style={{ width: 64, padding: '6px 8px', borderRadius: 8, border: '1px solid var(--border)' }}
               />
             </label>
-            {gpsStatus && (
-              <span style={{ fontSize: '0.82rem', color: 'var(--success)', fontWeight: 600 }}>
-                {gpsStatus}
-              </span>
-            )}
+            {gpsStatus && <span className="ct-gps-note">{gpsStatus}</span>}
           </div>
           {bloodType && (
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-              ABO/Rh Compatible with <strong>{bloodType}</strong>:{' '}
+            <span className="ct-compat-note">
+              Compatible with <strong>{bloodType}</strong>:{' '}
               {getCompatibleDonorTypes(bloodType).join(', ')}
             </span>
           )}
@@ -266,9 +263,9 @@ export default function Centers() {
         {loading ? (
           <SkeletonGrid count={6} lines={3} />
         ) : viewMode === 'map' ? (
-          <div className="card" style={{ padding: 16 }}>
+          <div className="ct-map-card">
             <LeafletMap
-              height={520}
+              height={540}
               markers={results
                 .filter((c) => c.latitude != null && c.longitude != null)
                 .map((c) => ({
@@ -278,100 +275,87 @@ export default function Centers() {
                     bloodType
                       ? `Matched ${escapeHtml(c.matchedType)}: <b>${Number(c.matchedUnits || 0)} units</b><br/>`
                       : ''
-                  }${c.phone ? `📞 ${escapeHtml(c.phone)}<br/>` : ''}<a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.latitude)},${encodeURIComponent(c.longitude)}" target="_blank" rel="noopener noreferrer">Directions ↗</a>`,
+                  }${c.phone ? `${escapeHtml(c.phone)}<br/>` : ''}<a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.latitude)},${encodeURIComponent(c.longitude)}" target="_blank" rel="noopener noreferrer">Directions</a>`,
                 }))}
             />
           </div>
         ) : (
-        <div className="portal-grid">
-          {results.map((c) => (
-            <div key={`${c.isLive ? 'live' : 'seed'}-${c.id}`} className="portal-card">
-              <div className="portal-card-top">
-                <span className="portal-icon">{c.role === 'bank' ? '⌂' : '✚'}</span>
-                <span className="portal-card-number">
-                  {c.role.toUpperCase()}
-                  {c.distanceKm != null ? ` · ${c.distanceKm} km` : ''}
-                </span>
-              </div>
-              <h3 style={{ fontSize: '1.15rem', marginBottom: 6 }}>{c.name}</h3>
-              <p style={{ marginBottom: 12 }}>
-                📍 {c.city}
-                {c.address ? ` — ${c.address}` : ''}
-                <br />
-                {c.phone ? `📞 ${c.phone}` : ''}
-              </p>
+          <div className="ct-grid">
+            {results.map((c) => (
+              <article key={`${c.isLive ? 'live' : 'seed'}-${c.id}`} className="ct-card">
+                <div className="ct-card-top">
+                  <span className="ct-role-tag">
+                    {c.role === 'bank' ? (
+                      <Activity size={13} strokeWidth={1.5} />
+                    ) : (
+                      <Building2 size={13} strokeWidth={1.5} />
+                    )}
+                    <span>{c.role === 'bank' ? 'Blood bank' : 'Hospital'}</span>
+                  </span>
+                  {c.distanceKm != null && (
+                    <span className="ct-dist">{c.distanceKm} km</span>
+                  )}
+                </div>
 
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(4, 1fr)',
-                  gap: 6,
-                  marginBottom: 12,
-                }}
-              >
-                {BLOOD_TYPES.map((bt) => {
-                  const qty = Number(c.stock?.[bt] || 0);
-                  const isMatch = bloodType && c.matchedType === bt;
-                  return (
-                    <div
-                      key={bt}
-                      style={{
-                        padding: '5px 4px',
-                        borderRadius: 8,
-                        textAlign: 'center',
-                        fontSize: '0.74rem',
-                        fontWeight: 700,
-                        background: isMatch
-                          ? 'var(--success-bg)'
-                          : qty < 10
-                          ? 'var(--danger-bg)'
-                          : 'var(--surface-alt)',
-                        border: `1px solid ${
-                          isMatch
-                            ? 'var(--success-border)'
-                            : qty < 10
-                            ? 'var(--danger-border)'
-                            : 'var(--border)'
-                        }`,
-                        color: isMatch
-                          ? 'var(--success)'
-                          : qty < 10
-                          ? 'var(--primary)'
-                          : 'var(--text)',
-                      }}
+                <h3 className="ct-card-title">{c.name}</h3>
+                <div className="ct-card-meta">
+                  <span>
+                    <MapPin size={14} strokeWidth={1.5} />
+                    {c.city}
+                    {c.address ? ` — ${c.address}` : ''}
+                  </span>
+                  {c.phone && (
+                    <span>
+                      <Phone size={14} strokeWidth={1.5} />
+                      {c.phone}
+                    </span>
+                  )}
+                </div>
+
+                <div className="ct-stock-grid">
+                  {BLOOD_TYPES.map((bt) => {
+                    const qty = Number(c.stock?.[bt] || 0);
+                    const isMatch = bloodType && c.matchedType === bt;
+                    return (
+                      <div
+                        key={bt}
+                        className={`ct-stock-cell ${isMatch ? 'is-match' : qty < 10 ? 'is-low' : ''}`}
+                      >
+                        <span className="ct-bt">{bt}</span>
+                        <span className="ct-qty">{qty}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="ct-card-actions">
+                  {c.phone ? (
+                    <a href={`tel:${c.phone}`} className="ct-action-btn">
+                      <Phone size={14} strokeWidth={1.5} />
+                      <span>Call</span>
+                    </a>
+                  ) : (
+                    <span />
+                  )}
+                  {c.latitude && c.longitude && (
+                    <a
+                      href={`https://www.google.com/maps/dir/?api=1&destination=${c.latitude},${c.longitude}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ct-action-btn ct-action-primary"
                     >
-                      {bt}: {qty}
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                {c.phone ? (
-                  <a href={`tel:${c.phone}`} className="portal-link">
-                    Call Center ↗
-                  </a>
-                ) : (
-                  <span />
-                )}
-                {c.latitude && c.longitude && (
-                  <a
-                    href={`https://www.google.com/maps/dir/?api=1&destination=${c.latitude},${c.longitude}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="portal-link"
-                  >
-                    Directions ↗
-                  </a>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
+                      <Navigation size={14} strokeWidth={1.5} />
+                      <span>Directions</span>
+                    </a>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
         )}
       </main>
 
       <Footer />
-    </>
+    </div>
   );
 }
