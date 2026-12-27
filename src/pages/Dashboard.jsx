@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
-import { sanitizeText } from '../lib/security';
+import { checkRateLimit, sanitizeText } from '../lib/security';
 import { SEED_CENTERS } from '../data/seedData';
 import {
   BLOOD_TYPES,
@@ -268,6 +268,11 @@ export default function Dashboard({ role }) {
 
   function submitDonation(e) {
     e.preventDefault();
+    const rl = checkRateLimit('submit_donation', { maxAttempts: 2, windowMs: 3600_000 });
+    if (!rl.allowed) {
+      flash(`Rate limit reached: max 2 donations per hour. Try again in ${Math.ceil(rl.retryAfterSec / 60)} min.`);
+      return;
+    }
     const center = dbCenters.find((c) => String(c.id) === String(donateForm.centerId));
     const entry = {
       id: Date.now(),
@@ -291,6 +296,11 @@ export default function Dashboard({ role }) {
 
   function submitRequest(e) {
     e.preventDefault();
+    const rl = checkRateLimit('submit_request', { maxAttempts: 2, windowMs: 3600_000 });
+    if (!rl.allowed) {
+      flash(`Rate limit reached: max 2 requests per hour. Try again in ${Math.ceil(rl.retryAfterSec / 60)} min.`);
+      return;
+    }
     const center = dbCenters.find((c) => String(c.id) === String(reqForm.centerId));
     const entry = {
       id: Date.now(),
