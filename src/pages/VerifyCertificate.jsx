@@ -40,7 +40,7 @@ export default function VerifyCertificate() {
       if (supabase && /^\d+$/.test(cleaned)) {
         const { data } = await supabase
           .from('donations')
-          .select('*')
+          .select('id, name, blood_type, units, status, created_at')
           .eq('id', Number(cleaned))
           .eq('status', 'completed')
           .maybeSingle();

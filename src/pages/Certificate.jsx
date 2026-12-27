@@ -23,7 +23,7 @@ export default function Certificate() {
       if (supabase && /^\d+$/.test(String(id))) {
         const { data } = await supabase
           .from('donations')
-          .select('*')
+          .select('id, name, blood_type, units, status, created_at')
           .eq('id', Number(id))
           .maybeSingle();
         setDonation(data || null);

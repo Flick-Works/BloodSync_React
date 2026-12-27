@@ -298,7 +298,33 @@ export default function Dashboard({ role }) {
     setActiveTab('activity');
   }
 
-  function verifyDonation(donation) {
+  async function verifyDonation(donation) {
+    const isLiveDbRow = liveDonations.some((d) => d.id === donation.id);
+    if (supabase && isLiveDbRow) {
+      const { data, error } = await supabase.rpc('verify_donation', {
+        p_donation_id: donation.id,
+      });
+      if (error || !data?.ok) {
+        flash(error?.message || data?.error || 'Could not verify donation.');
+        return;
+      }
+      setLiveDonations((prev) =>
+        prev.map((d) => (d.id === donation.id ? { ...d, status: 'completed' } : d))
+      );
+      if (typeof data.new_units === 'number') {
+        setBankStock((prev) => ({
+          ...prev,
+          [donation.blood_type]: data.new_units,
+        }));
+      }
+      pushNotification(
+        'Donation verified',
+        `${donation.name}'s donation of ${donation.units} unit(s) ${donation.blood_type} is completed.`
+      );
+      flash(`Donation verified. Stock updated for ${donation.blood_type}.`);
+      return;
+    }
+
     setDemoDonations((prev) =>
       prev.map((d) => (d.id === donation.id ? { ...d, status: 'completed' } : d))
     );

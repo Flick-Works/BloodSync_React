@@ -17,8 +17,17 @@ export default function ProtectedRoute({ allowedRoles, children }) {
     return <Navigate to="/login" replace />;
   }
 
-  if (allowedRoles && profile && !allowedRoles.includes(profile.role)) {
-    return <Navigate to={`/${profile.role}`} replace />;
+  // Fail closed: if route requires specific roles and profile failed to load, block access.
+  if (allowedRoles) {
+    if (!profile || !profile.role) {
+      return <Navigate to="/login" replace />;
+    }
+    if (!allowedRoles.includes(profile.role)) {
+      const safeTarget = ['user', 'hospital', 'bank'].includes(profile.role)
+        ? `/${profile.role}`
+        : '/';
+      return <Navigate to={safeTarget} replace />;
+    }
   }
 
   return children;
