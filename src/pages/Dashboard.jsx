@@ -55,8 +55,13 @@ export default function Dashboard({ role }) {
   const { user, profile, signOut } = useAuth();
   const navigate = useNavigate();
 
-  const [activeTab, setActiveTab] = useState('overview');
+  const defaultTab = role === 'bank' ? 'overview' : role === 'hospital' ? 'request' : 'donate';
+  const [activeTab, setActiveTab] = useState(defaultTab);
   const [notice, setNotice] = useState('');
+
+  useEffect(() => {
+    setActiveTab(role === 'bank' ? 'overview' : role === 'hospital' ? 'request' : 'donate');
+  }, [role]);
 
   const [liveDonations, setLiveDonations] = useState([]);
   const [liveRequests, setLiveRequests] = useState([]);
@@ -216,10 +221,10 @@ export default function Dashboard({ role }) {
     };
     setDemoDonations((prev) => [entry, ...prev]);
     pushNotification(
-      'Donation Pledge Submitted',
-      `${entry.name} pledged ${entry.units} unit(s) of ${entry.blood_type} at ${entry.center_name}.`
+      'Donation Submitted',
+      `${entry.name} submitted a donation of ${entry.units} unit(s) of ${entry.blood_type} at ${entry.center_name}.`
     );
-    flash(`Donation pledge submitted for ${entry.blood_type}!`);
+    flash(`Donation submitted for ${entry.blood_type}!`);
     setActiveTab('activity');
   }
 
@@ -412,13 +417,25 @@ export default function Dashboard({ role }) {
         </div>
 
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 22 }}>
-          {[
-            ['overview', '📊 Overview & Stock'],
-            ['donate', '💉 Pledge Donation'],
-            ['request', '🚨 Request Blood'],
-            ['activity', `📋 Queue (${allRequests.length + allDonations.length})`],
-            ['notifications', `🔔 Alerts (${notifications.length})`],
-          ].map(([id, label]) => (
+          {(role === 'bank'
+            ? [
+                ['overview', '📊 Overview & Stock'],
+                ['activity', `📋 Queue (${allRequests.length + allDonations.length})`],
+                ['notifications', `🔔 Alerts (${notifications.length})`],
+              ]
+            : role === 'hospital'
+            ? [
+                ['request', '🚨 Request Blood'],
+                ['activity', `📋 My Requests (${allRequests.length})`],
+                ['notifications', `🔔 Alerts (${notifications.length})`],
+              ]
+            : [
+                ['donate', '💉 Donate Blood'],
+                ['request', '🚨 Request Blood'],
+                ['activity', `📋 My Activity (${allRequests.length + allDonations.length})`],
+                ['notifications', `🔔 Alerts (${notifications.length})`],
+              ]
+          ).map(([id, label]) => (
             <button
               key={id}
               type="button"
@@ -494,7 +511,7 @@ export default function Dashboard({ role }) {
 
         {activeTab === 'donate' && (
           <div className="card" style={{ padding: 28, maxWidth: 680 }}>
-            <h2 style={{ marginBottom: 16 }}>💉 Pledge a Blood Donation</h2>
+            <h2 style={{ marginBottom: 16 }}>💉 Donate Blood</h2>
             <form onSubmit={submitDonation}>
               <div className="form-group">
                 <label className="form-label">Select Blood Center</label>
@@ -547,7 +564,7 @@ export default function Dashboard({ role }) {
                 />
               </div>
               <button type="submit" className="nav-btn nav-btn-primary" style={{ padding: '12px 24px' }}>
-                Submit Donation Pledge ↗
+                Donate Blood ↗
               </button>
             </form>
           </div>
@@ -696,9 +713,9 @@ export default function Dashboard({ role }) {
             </div>
 
             <div className="card" style={{ padding: 24 }}>
-              <h3 style={{ marginBottom: 12 }}>💉 Donation Pledges ({allDonations.length})</h3>
+              <h3 style={{ marginBottom: 12 }}>💉 Donations ({allDonations.length})</h3>
               {allDonations.length === 0 ? (
-                <p style={{ color: 'var(--text-secondary)' }}>No donations pledged yet.</p>
+                <p style={{ color: 'var(--text-secondary)' }}>No donations submitted yet.</p>
               ) : (
                 <div style={{ display: 'grid', gap: 10 }}>
                   {allDonations.map((d) => (
