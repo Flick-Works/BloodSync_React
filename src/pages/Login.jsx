@@ -77,6 +77,42 @@ export default function Login() {
         <p className="auth-switch">
           Don&apos;t have an account? <Link to="/register">Create one</Link>
         </p>
+
+        <div className="demo-box">
+          <p className="demo-title">Demo accounts (password: <code>admin123</code>)</p>
+          <div className="demo-chips">
+            <button
+              type="button"
+              className="demo-chip"
+              onClick={() => {
+                setEmail('user@bloodsync.com');
+                setPassword('admin123');
+              }}
+            >
+              Donor
+            </button>
+            <button
+              type="button"
+              className="demo-chip"
+              onClick={() => {
+                setEmail('hospital@bloodsync.com');
+                setPassword('admin123');
+              }}
+            >
+              Hospital
+            </button>
+            <button
+              type="button"
+              className="demo-chip"
+              onClick={() => {
+                setEmail('bank@bloodsync.com');
+                setPassword('admin123');
+              }}
+            >
+              Blood Bank
+            </button>
+          </div>
+        </div>
       </div>
     </main>
   );
