@@ -185,15 +185,8 @@ export default function Certificate() {
               </p>
             </div>
 
-            {/* Footer Signatures, Verified Seal & QR */}
-            <footer className="cert3-foot">
-              <div className="cert3-sign">
-                <div className="cert3-sig-text">Dr. A. Mehta</div>
-                <div className="cert3-sig-line" />
-                <strong>Medical Officer</strong>
-                <span>{centerName}</span>
-              </div>
-
+            {/* Footer Verified Seal, QR & Date Issued */}
+            <footer className="cert3-foot cert3-foot-clean">
               <div className="cert3-mid">
                 <div className="cert3-verified-badge" aria-label="Verified Record">
                   <svg width="68" height="68" viewBox="0 0 100 100">
@@ -207,13 +200,8 @@ export default function Certificate() {
                   <span>Scan to Verify<br />Authenticity</span>
                 </div>
               </div>
-
-              <div className="cert3-sign">
-                <div className="cert3-sig-text">S. Nair</div>
-                <div className="cert3-sig-line" />
-                <strong>Authorized Signatory</strong>
-                <span>BloodSync National Network</span>
-                <small className="cert3-date">Date Issued: {issueDate}</small>
+              <div className="cert3-date-clean">
+                Date Issued: <strong>{issueDate}</strong>
               </div>
             </footer>
           </div>

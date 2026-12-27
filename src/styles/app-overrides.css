@@ -490,6 +490,18 @@
   }
 }
 
+.cert3-foot-clean {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.cert3-date-clean {
+  font-size: 0.84rem;
+  color: #334155;
+}
+
 @media print {
   .no-print,
   .navbar,
@@ -3116,6 +3128,18 @@ body:has(.auth-layout) {
   font-weight: 600;
 }
 
+.cert3-foot-clean {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.cert3-date-clean {
+  font-size: 0.84rem;
+  color: #334155;
+}
+
 @media print {
   .cert-page {
     background: #ffffff !important;
@@ -3601,6 +3625,18 @@ body:has(.auth-layout) {
   font-size: 0.68rem;
   color: #334155;
   line-height: 1.25;
+}
+
+.cert3-foot-clean {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.cert3-date-clean {
+  font-size: 0.84rem;
+  color: #334155;
 }
 
 @media print {
