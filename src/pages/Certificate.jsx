@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, Droplet, Printer, CheckCircle2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { formatCertId } from './VerifyCertificate';
 
@@ -34,151 +35,111 @@ export default function Certificate() {
 
   if (loading) {
     return (
-      <div style={{ padding: 60, textAlign: 'center' }}>Loading certificate...</div>
+      <div className="cert-page">
+        <p style={{ textAlign: 'center', color: '#64748b' }}>Loading certificate...</p>
+      </div>
     );
   }
 
   if (!donation) {
     return (
-      <div style={{ padding: 60, textAlign: 'center' }}>
-        <h2>Certificate not found</h2>
-        <Link to="/verify" className="nav-btn nav-btn-primary" style={{ marginTop: 16 }}>
-          ← Back to Verification
+      <div className="cert-page" style={{ textAlign: 'center' }}>
+        <h2 style={{ marginBottom: 12 }}>Certificate not found</h2>
+        <Link to="/verify" className="lp-btn-primary">
+          Back to verification
         </Link>
       </div>
     );
   }
 
+  const issueDate = donation.created_at
+    ? new Date(donation.created_at).toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+      })
+    : new Date().toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+      });
+
+  const centerName =
+    donation.center_name || 'Ahmedabad Red Cross Blood Centre';
+
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg)', padding: '28px 16px' }}>
-      <div
-        className="no-print"
-        style={{
-          maxWidth: 880,
-          margin: '0 auto 18px',
-          display: 'flex',
-          justifyContent: 'space-between',
-          gap: 12,
-        }}
-      >
-        <Link to="/user" className="nav-btn nav-btn-ghost">
-          ← Back to Dashboard
+    <div className="cert-page">
+      <div className="cert-toolbar no-print">
+        <Link to="/user" className="lp-btn-outline" style={{ height: 40, gap: 6 }}>
+          <ArrowLeft size={16} strokeWidth={1.5} />
+          <span>Back</span>
         </Link>
         <button
           type="button"
-          className="nav-btn nav-btn-primary"
+          className="lp-btn-primary"
           onClick={() => window.print()}
         >
-          🖨 Print / Save as PDF
+          <Printer size={16} strokeWidth={1.5} />
+          <span>Print / Save PDF</span>
         </button>
       </div>
 
-      <article
-        className="certificate-sheet"
-        style={{
-          maxWidth: 880,
-          margin: '0 auto',
-          background: '#fffefa',
-          border: '10px double #9c3444',
-          borderRadius: 16,
-          padding: '54px 48px',
-          textAlign: 'center',
-          boxShadow: '0 24px 60px rgba(43, 35, 29, 0.12)',
-          position: 'relative',
-        }}
-      >
-        <div style={{ fontSize: '2.4rem', marginBottom: 6 }}>🩸</div>
-        <div
-          style={{
-            letterSpacing: '0.22em',
-            fontSize: '0.78rem',
-            fontWeight: 800,
-            color: '#9c3444',
-            textTransform: 'uppercase',
-          }}
-        >
-          BloodSync · Official Recognition
-        </div>
-        <h1
-          style={{
-            fontSize: 'clamp(1.9rem, 4vw, 2.8rem)',
-            margin: '14px 0 8px',
-            color: '#202b29',
-          }}
-        >
-          Certificate of Appreciation
-        </h1>
-        <p style={{ color: '#52615d', fontSize: '1.05rem', marginBottom: 24 }}>
-          This certificate is proudly presented to
-        </p>
+      <article className="cert-sheet">
+        <div className="cert-frame">
+          <header className="cert-head">
+            <div className="cert-org">
+              <span className="cert-logo-mark">
+                <Droplet size={18} strokeWidth={1.75} />
+              </span>
+              <div>
+                <strong>BloodSync</strong>
+                <span>National Blood Coordination Network</span>
+              </div>
+            </div>
+            <div className="cert-id-box">
+              <span>Certificate ID</span>
+              <strong>{formatCertId(donation.id)}</strong>
+            </div>
+          </header>
 
-        <div
-          style={{
-            fontSize: 'clamp(1.6rem, 3.5vw, 2.4rem)',
-            fontWeight: 800,
-            color: '#9c3444',
-            borderBottom: '2px solid #b88d53',
-            display: 'inline-block',
-            padding: '0 32px 6px',
-            marginBottom: 22,
-          }}
-        >
-          {donation.name || 'Voluntary Blood Donor'}
-        </div>
+          <div className="cert-body">
+            <p className="cert-kicker">Certificate of Voluntary Blood Donation</p>
+            <p className="cert-lead">This certifies that</p>
+            <h1 className="cert-donor-name">
+              {donation.name || 'Voluntary Blood Donor'}
+            </h1>
+            <p className="cert-text">
+              has voluntarily donated{' '}
+              <strong>
+                {donation.units || 1} unit{Number(donation.units || 1) > 1 ? 's' : ''} of{' '}
+                <span className="cert-bt">{donation.blood_type}</span>
+              </strong>{' '}
+              whole blood on <strong>{issueDate}</strong> at
+            </p>
+            <div className="cert-center-name">{centerName}</div>
+            <p className="cert-note">
+              Your contribution directly supports emergency care and hospital transfusions.
+            </p>
+          </div>
 
-        <p
-          style={{
-            maxWidth: 620,
-            margin: '0 auto 30px',
-            fontSize: '1.02rem',
-            lineHeight: 1.7,
-            color: '#202b29',
-          }}
-        >
-          in grateful recognition of their voluntary donation of{' '}
-          <strong>
-            {donation.units || 1} unit(s) of {donation.blood_type}
-          </strong>{' '}
-          blood at{' '}
-          <strong>
-            {donation.center_name || 'BloodSync Partner Blood Centre'}
-          </strong>
-          . Your generosity helps save lives.
-        </p>
+          <footer className="cert-foot">
+            <div className="cert-sign">
+              <div className="cert-line" />
+              <strong>Medical Officer</strong>
+              <span>{centerName}</span>
+            </div>
 
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-around',
-            gap: 16,
-            flexWrap: 'wrap',
-            marginTop: 40,
-            paddingTop: 22,
-            borderTop: '1px solid #e8e3db',
-            fontSize: '0.88rem',
-            color: '#52615d',
-          }}
-        >
-          <div>
-            <strong style={{ display: 'block', color: '#202b29' }}>
-              {formatCertId(donation.id)}
-            </strong>
-            Certificate ID
-          </div>
-          <div>
-            <strong style={{ display: 'block', color: '#202b29' }}>
-              {donation.created_at
-                ? new Date(donation.created_at).toLocaleDateString()
-                : new Date().toLocaleDateString()}
-            </strong>
-            Date Issued
-          </div>
-          <div>
-            <strong style={{ display: 'block', color: '#28735b' }}>
-              {String(donation.status || 'verified').toUpperCase()}
-            </strong>
-            Status
-          </div>
+            <div className="cert-verified">
+              <CheckCircle2 size={18} strokeWidth={1.75} />
+              <span>Verified Record</span>
+            </div>
+
+            <div className="cert-sign">
+              <div className="cert-line" />
+              <strong>Date Issued</strong>
+              <span>{issueDate}</span>
+            </div>
+          </footer>
         </div>
       </article>
     </div>
