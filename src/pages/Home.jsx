@@ -15,7 +15,6 @@ import {
 import { useAuth } from '../contexts/AuthContext';
 import { SEED_CITIES } from '../data/seedData';
 import SearchableCitySelect from '../components/SearchableCitySelect';
-import Footer from '../components/Footer';
 
 export default function Home() {
   const { user, profile } = useAuth();
@@ -324,7 +323,31 @@ export default function Home() {
         </div>
       )}
 
-      <Footer />
+      <footer className="bloodsync-footer">
+        <div className="bloodsync-footer-pill">
+          <span>
+            Made with &#10084;&#65039; by <strong>Vansh</strong>
+          </span>
+          <span>&middot;</span>
+          <a
+            href="https://github.com/Flick-Works"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub @Flick-Works
+          </a>
+          <span>&middot;</span>
+          <a
+            href="https://instagram.com/vansh._.patel31"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Instagram @vansh._.patel31
+          </a>
+          <span>&middot;</span>
+          <Link to="/terms">Terms &amp; Conditions</Link>
+        </div>
+      </footer>
     </div>
   );
 }

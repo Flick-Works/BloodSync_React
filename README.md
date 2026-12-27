@@ -97,7 +97,14 @@ npm run dev
 
 **Vansh**
 - GitHub: [@Flick-Works](https://github.com/Flick-Works)
-- Instagram: [@your_instagram_handle](https://instagram.com/your_instagram_handle) *(replace with your real Insta username!)*
+- Instagram: [@vansh._.patel31](https://instagram.com/vansh._.patel31)
+
+---
+
+## 🐘 Looking for the PHP + MySQL Version?
+
+If you prefer the classic **PHP + MySQL (XAMPP)** version of BloodSync, check out the original repository:
+- **Repository:** [Flick-Works/Vansh_BloodSync](https://github.com/Flick-Works/Vansh_BloodSync)
 
 ---
 

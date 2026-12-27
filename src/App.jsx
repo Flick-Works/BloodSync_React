@@ -11,6 +11,7 @@ import Centers from './pages/Centers';
 import VerifyCertificate from './pages/VerifyCertificate';
 import Certificate from './pages/Certificate';
 import RequestDetails from './pages/RequestDetails';
+import Terms from './pages/Terms';
 import Footer from './components/Footer';
 
 function StatusPage() {
@@ -61,6 +62,7 @@ export default function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/terms" element={<Terms />} />
         <Route path="/status" element={<StatusPage />} />
         <Route
           path="/user"
