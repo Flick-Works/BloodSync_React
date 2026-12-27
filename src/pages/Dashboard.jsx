@@ -390,32 +390,6 @@ export default function Dashboard({ role }) {
           </div>
         )}
 
-        <div className="dashboard-stats">
-          <div className="dashboard-stat">
-            <div className="dashboard-stat-icon">🩸</div>
-            <div>
-              <span>Total Blood Units</span>
-              <strong>{inventorySummary.grand}</strong>
-            </div>
-          </div>
-          <div className="dashboard-stat">
-            <div className="dashboard-stat-icon stat-icon-blue">🏥</div>
-            <div>
-              <span>Registered Centers</span>
-              <strong>{SEED_CENTERS.length}</strong>
-            </div>
-          </div>
-          <div className="dashboard-stat">
-            <div className="dashboard-stat-icon stat-icon-green">❤️</div>
-            <div>
-              <span>Donations / Requests</span>
-              <strong>
-                {allDonations.length} / {allRequests.length}
-              </strong>
-            </div>
-          </div>
-        </div>
-
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 22 }}>
           {(role === 'bank'
             ? [

@@ -237,26 +237,26 @@
 
 .user-dashboard .page-header {
   position: relative;
-  margin-bottom: 28px;
-  padding: 24px 28px;
+  margin-bottom: 18px;
+  padding: 16px 22px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 16px;
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: 14px;
   background: linear-gradient(120deg, #fffefa 0%, #fbf5ef 58%, #f8ecee 100%);
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
   overflow: hidden;
 }
 
 .user-dashboard .page-header::after {
   content: '♥';
   position: absolute;
-  right: 28px;
-  bottom: -30px;
-  color: rgba(156, 52, 68, 0.08);
-  font-size: 9rem;
+  right: 22px;
+  bottom: -24px;
+  color: rgba(156, 52, 68, 0.07);
+  font-size: 6rem;
   line-height: 1;
 }
 
@@ -267,13 +267,13 @@
 }
 
 .user-dashboard .page-header h1 {
-  margin-bottom: 8px;
-  font-size: 2rem;
+  margin-bottom: 4px;
+  font-size: 1.45rem;
 }
 
 .user-dashboard .page-header p {
   margin: 0;
-  font-size: 0.98rem;
+  font-size: 0.88rem;
   color: var(--text-secondary);
 }
 
