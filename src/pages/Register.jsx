@@ -139,6 +139,11 @@ export default function Register() {
 
           {error && <div className="au-alert is-error">{error}</div>}
           {message && <div className="au-alert is-success">{message}</div>}
+          {role !== 'user' && (
+            <div className="au-alert" style={{ background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e40af' }}>
+              Hospital and blood bank accounts start as pending applications and require administrator approval before center features are enabled.
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="au-form">
             <div className="au-row-2">

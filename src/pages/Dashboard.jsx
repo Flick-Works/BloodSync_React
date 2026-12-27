@@ -313,7 +313,33 @@ export default function Dashboard({ role }) {
     flash(`Donation verified. Stock updated for ${donation.blood_type}.`);
   }
 
-  function fulfillRequest(req) {
+  async function fulfillRequest(req) {
+    const isLiveDbRow = liveRequests.some((r) => r.id === req.id);
+    if (supabase && isLiveDbRow) {
+      const { data, error } = await supabase.rpc('fulfill_blood_request', {
+        p_request_id: req.id,
+      });
+      if (error || !data?.ok) {
+        flash(error?.message || data?.error || 'Could not fulfill request.');
+        return;
+      }
+      setLiveRequests((prev) =>
+        prev.map((r) => (r.id === req.id ? { ...r, status: 'completed' } : r))
+      );
+      if (typeof data.new_units === 'number') {
+        setBankStock((prev) => ({
+          ...prev,
+          [req.blood_type]: data.new_units,
+        }));
+      }
+      pushNotification(
+        'Request approved',
+        `${req.units} unit(s) of ${req.blood_type} dispatched to ${req.requester_name}.`
+      );
+      flash(`Approved and deducted ${req.units} unit(s) of ${req.blood_type}.`);
+      return;
+    }
+
     const available = Number(bankStock[req.blood_type] || 0);
     if (available < Number(req.units || 1)) {
       flash(`Insufficient ${req.blood_type} stock. Available: ${available}.`);
@@ -366,17 +392,35 @@ export default function Dashboard({ role }) {
     });
   }
 
-  function saveStockDraft() {
+  async function saveStockDraft() {
     if (!stockDraft) return;
-    const changes = BLOOD_TYPES.filter(
+    const changedTypes = BLOOD_TYPES.filter(
       (bt) => Number(stockDraft[bt] || 0) !== Number(bankStock[bt] || 0)
-    ).map((bt) => `${bt}: ${bankStock[bt] || 0} → ${stockDraft[bt] || 0}`);
+    );
+    if (changedTypes.length === 0) {
+      setStockDraft(null);
+      return;
+    }
+
+    // For approved Supabase centers, persist via hardened update_center_inventory RPC
+    if (supabase && user && profile?.verification_status === 'approved' && ['bank', 'hospital'].includes(profile?.role)) {
+      for (const bt of changedTypes) {
+        const { data, error } = await supabase.rpc('update_center_inventory', {
+          p_blood_type: bt,
+          p_new_units: Number(stockDraft[bt] || 0),
+        });
+        if (error || !data?.ok) {
+          flash(error?.message || data?.error || `Failed to update ${bt} stock.`);
+          return;
+        }
+      }
+    }
+
+    const changes = changedTypes.map((bt) => `${bt}: ${bankStock[bt] || 0} → ${stockDraft[bt] || 0}`);
     setBankStock(stockDraft);
     setStockDraft(null);
-    if (changes.length > 0) {
-      pushNotification('Inventory updated', changes.join(', '));
-      flash(`Stock saved (${changes.length} blood group${changes.length > 1 ? 's' : ''} updated).`);
-    }
+    pushNotification('Inventory updated', changes.join(', '));
+    flash(`Stock saved (${changes.length} blood group${changes.length > 1 ? 's' : ''} updated).`);
   }
 
   function discardStockDraft() {
@@ -495,6 +539,17 @@ export default function Dashboard({ role }) {
         </div>
 
         {notice && <div className="us-notice">{notice}</div>}
+
+        {profile?.verification_status === 'pending' && (
+          <div className="us-notice" style={{ background: '#fffbeb', borderColor: '#fde68a', color: '#92400e' }}>
+            Your {profile.requested_role || 'center'} application is pending administrator approval. You currently have standard donor access.
+          </div>
+        )}
+        {profile?.verification_status === 'rejected' && (
+          <div className="us-notice" style={{ background: '#fef2f2', borderColor: '#fecaca', color: '#991b1b' }}>
+            Your center application was not approved. Please contact the administrator.
+          </div>
+        )}
 
         {activeTab === 'overview' && role === 'bank' && (
           <section className="us-panel">
