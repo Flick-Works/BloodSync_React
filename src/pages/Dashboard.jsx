@@ -416,12 +416,6 @@ export default function Dashboard({ role }) {
               <FileText size={16} strokeWidth={1.5} />
               <span>Verify cert</span>
             </Link>
-            {role === 'bank' && (
-              <button type="button" onClick={playUrgentSiren} className="us-side-item">
-                <Volume2 size={16} strokeWidth={1.5} />
-                <span>Test siren</span>
-              </button>
-            )}
             <button type="button" onClick={handleExportCsv} className="us-side-item">
               <Download size={16} strokeWidth={1.5} />
               <span>Export CSV</span>
