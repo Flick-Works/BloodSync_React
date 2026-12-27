@@ -172,6 +172,28 @@ export default function Dashboard({ role }) {
     };
   }, [user]);
 
+  // Live cross-tab sync for demo data (no manual refresh needed, like OG AJAX polling)
+  useEffect(() => {
+    function syncFromStorage() {
+      try {
+        setDemoDonations(JSON.parse(localStorage.getItem(STORAGE_KEY_DONATIONS) || '[]'));
+        setDemoRequests(JSON.parse(localStorage.getItem(STORAGE_KEY_REQUESTS) || '[]'));
+        setNotifications(JSON.parse(localStorage.getItem(STORAGE_KEY_NOTIFS) || '[]'));
+        const savedStock = JSON.parse(localStorage.getItem(STORAGE_KEY_BANK_STOCK) || 'null');
+        if (savedStock) setBankStock(savedStock);
+      } catch {
+        // ignore parse errors
+      }
+    }
+
+    window.addEventListener('storage', syncFromStorage);
+    const interval = setInterval(syncFromStorage, 3000);
+    return () => {
+      window.removeEventListener('storage', syncFromStorage);
+      clearInterval(interval);
+    };
+  }, []);
+
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY_DONATIONS, JSON.stringify(demoDonations));
   }, [demoDonations]);
