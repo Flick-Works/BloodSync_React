@@ -4,8 +4,13 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 import Dashboard from './pages/Dashboard';
 import Centers from './pages/Centers';
+import VerifyCertificate from './pages/VerifyCertificate';
+import Certificate from './pages/Certificate';
+import RequestDetails from './pages/RequestDetails';
 import Footer from './components/Footer';
 
 function StatusPage() {
@@ -26,7 +31,7 @@ function StatusPage() {
       <main className="page-wrapper user-dashboard">
         <div className="card" style={{ maxWidth: 640, margin: '48px auto', padding: 32 }}>
           <span className="dashboard-eyebrow">SYSTEM STATUS</span>
-          <h2 style={{ marginBottom: 12 }}>Certificate &amp; System Verification</h2>
+          <h2 style={{ marginBottom: 12 }}>System Verification</h2>
           <p style={{ color: 'var(--text-secondary)', marginBottom: 8 }}>
             Frontend: Ready (React + Vite + HashRouter + OG BloodSync Ruby-Glass UI)
           </p>
@@ -49,8 +54,13 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/centers" element={<Centers />} />
+        <Route path="/verify" element={<VerifyCertificate />} />
+        <Route path="/certificate/:id" element={<Certificate />} />
+        <Route path="/request/:id" element={<RequestDetails />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/status" element={<StatusPage />} />
         <Route
           path="/user"

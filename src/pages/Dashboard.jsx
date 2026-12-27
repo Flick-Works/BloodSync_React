@@ -24,6 +24,32 @@ const ROLE_TITLES = {
 
 const STORAGE_KEY_DONATIONS = 'bloodsync_demo_donations';
 const STORAGE_KEY_REQUESTS = 'bloodsync_demo_requests';
+const STORAGE_KEY_NOTIFS = 'bloodsync_demo_notifications';
+const STORAGE_KEY_BANK_STOCK = 'bloodsync_demo_bank_stock';
+
+// Free Web Audio API emergency siren (exact port of OG bank.php siren)
+function playUrgentSiren() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sawtooth';
+    gain.gain.value = 0.08;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    const now = ctx.currentTime;
+    osc.frequency.setValueAtTime(660, now);
+    osc.frequency.linearRampToValueAtTime(980, now + 0.35);
+    osc.frequency.linearRampToValueAtTime(660, now + 0.7);
+    osc.frequency.linearRampToValueAtTime(980, now + 1.05);
+    osc.start(now);
+    osc.stop(now + 1.2);
+  } catch {
+    // Browser blocked autoplay before interaction
+  }
+}
 
 export default function Dashboard({ role }) {
   const { user, profile, signOut } = useAuth();
@@ -32,7 +58,6 @@ export default function Dashboard({ role }) {
   const [activeTab, setActiveTab] = useState('overview');
   const [notice, setNotice] = useState('');
 
-  // Combined inventory: live Supabase + 37 Gujarat seed centers
   const [liveDonations, setLiveDonations] = useState([]);
   const [liveRequests, setLiveRequests] = useState([]);
   const [demoDonations, setDemoDonations] = useState(() => {
@@ -49,14 +74,25 @@ export default function Dashboard({ role }) {
       return [];
     }
   });
+  const [notifications, setNotifications] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY_NOTIFS) || '[]');
+    } catch {
+      return [];
+    }
+  });
 
-  // Editable stock for Blood Bank role (persisted locally for demo)
   const [bankStock, setBankStock] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_BANK_STOCK) || 'null');
+      if (saved) return saved;
+    } catch {
+      // ignore
+    }
     const firstBank = SEED_CENTERS.find((c) => c.role === 'bank');
     return { ...(firstBank?.stock || {}) };
   });
 
-  // Forms
   const [donateForm, setDonateForm] = useState({
     centerId: String(SEED_CENTERS[0]?.id || 1),
     bloodType: 'O+',
@@ -78,7 +114,12 @@ export default function Dashboard({ role }) {
     async function load() {
       const [{ data: donRows }, { data: reqRows }] = await Promise.all([
         supabase.from('donations').select('*').order('created_at', { ascending: false }).limit(25),
-        supabase.from('requests').select('*').order('is_urgent', { ascending: false }).order('created_at', { ascending: false }).limit(25),
+        supabase
+          .from('requests')
+          .select('*')
+          .order('is_urgent', { ascending: false })
+          .order('created_at', { ascending: false })
+          .limit(25),
       ]);
       if (donRows) setLiveDonations(donRows);
       if (reqRows) setLiveRequests(reqRows);
@@ -86,14 +127,18 @@ export default function Dashboard({ role }) {
     load();
   }, [user]);
 
-  // Persist demo pledges/requests so users can refresh and still see them
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY_DONATIONS, JSON.stringify(demoDonations));
   }, [demoDonations]);
-
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY_REQUESTS, JSON.stringify(demoRequests));
   }, [demoRequests]);
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY_NOTIFS, JSON.stringify(notifications));
+  }, [notifications]);
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY_BANK_STOCK, JSON.stringify(bankStock));
+  }, [bankStock]);
 
   const inventorySummary = useMemo(() => {
     const totals = BLOOD_TYPES.reduce((acc, t) => ({ ...acc, [t]: 0 }), {});
@@ -112,11 +157,23 @@ export default function Dashboard({ role }) {
   }, []);
 
   const allDonations = [...liveDonations, ...demoDonations];
-  const allRequests = [...liveRequests, ...demoRequests];
+  const allRequests = [...liveRequests, ...demoRequests].sort(
+    (a, b) => Number(Boolean(b.is_urgent)) - Number(Boolean(a.is_urgent))
+  );
+  const urgentPendingCount = allRequests.filter(
+    (r) => r.is_urgent && r.status === 'pending'
+  ).length;
+
+  function pushNotification(subject, message, type = 'in_app') {
+    setNotifications((prev) => [
+      { id: Date.now() + Math.random(), subject, message, type, created_at: new Date().toISOString() },
+      ...prev,
+    ]);
+  }
 
   function flash(msg) {
     setNotice(msg);
-    setTimeout(() => setNotice(''), 4000);
+    setTimeout(() => setNotice(''), 4500);
   }
 
   function submitDonation(e) {
@@ -134,7 +191,11 @@ export default function Dashboard({ role }) {
       created_at: new Date().toISOString(),
     };
     setDemoDonations((prev) => [entry, ...prev]);
-    flash(`Donation pledge submitted for ${entry.blood_type} (${entry.units} unit) at ${entry.center_name}!`);
+    pushNotification(
+      'Donation Pledge Submitted',
+      `${entry.name} pledged ${entry.units} unit(s) of ${entry.blood_type} at ${entry.center_name}.`
+    );
+    flash(`Donation pledge submitted for ${entry.blood_type}!`);
     setActiveTab('activity');
   }
 
@@ -150,15 +211,69 @@ export default function Dashboard({ role }) {
       units: Number(reqForm.units),
       phone: reqForm.phone,
       location_address: reqForm.locationAddress,
+      latitude: center?.latitude || 23.0225,
+      longitude: center?.longitude || 72.5714,
       is_urgent: Boolean(reqForm.isUrgent),
       status: 'pending',
       created_at: new Date().toISOString(),
     };
     setDemoRequests((prev) => [entry, ...prev]);
+    pushNotification(
+      entry.is_urgent ? '🚨 EMERGENCY Blood Request' : 'New Blood Request',
+      `${entry.requester_name} requested ${entry.units} unit(s) of ${entry.blood_type} (${entry.location_address}).`,
+      entry.is_urgent ? 'emergency' : 'in_app'
+    );
+    if (entry.is_urgent) playUrgentSiren();
     flash(
       `${entry.is_urgent ? '🚨 EMERGENCY ' : ''}Request submitted for ${entry.units} unit(s) of ${entry.blood_type}!`
     );
     setActiveTab('activity');
+  }
+
+  function verifyDonation(donation) {
+    setDemoDonations((prev) =>
+      prev.map((d) => (d.id === donation.id ? { ...d, status: 'completed' } : d))
+    );
+    setBankStock((prev) => ({
+      ...prev,
+      [donation.blood_type]: Number(prev[donation.blood_type] || 0) + Number(donation.units || 1),
+    }));
+    pushNotification(
+      'Donation Verified & Certificate Unlocked',
+      `${donation.name}'s donation of ${donation.units} unit(s) ${donation.blood_type} is completed. Stock incremented.`
+    );
+    flash(`Verified donation! +${donation.units} ${donation.blood_type} added to stock & certificate unlocked.`);
+  }
+
+  function fulfillRequest(req) {
+    const available = Number(bankStock[req.blood_type] || 0);
+    if (available < Number(req.units || 1)) {
+      flash(`Insufficient ${req.blood_type} stock! Available: ${available}, needed: ${req.units}.`);
+      return;
+    }
+    setBankStock((prev) => ({
+      ...prev,
+      [req.blood_type]: Math.max(0, available - Number(req.units || 1)),
+    }));
+    setDemoRequests((prev) =>
+      prev.map((r) => (r.id === req.id ? { ...r, status: 'completed' } : r))
+    );
+    pushNotification(
+      'Request Approved & Dispatched',
+      `${req.units} unit(s) of ${req.blood_type} deducted atomically and dispatched to ${req.requester_name}.`
+    );
+    flash(`Request fulfilled! ${req.units} unit(s) of ${req.blood_type} deducted.`);
+  }
+
+  function markReceived(req) {
+    setDemoRequests((prev) =>
+      prev.map((r) => (r.id === req.id ? { ...r, status: 'received' } : r))
+    );
+    pushNotification(
+      'Blood Delivery Acknowledged',
+      `${req.requester_name} confirmed receipt of ${req.units} unit(s) of ${req.blood_type}.`
+    );
+    flash('Marked as received!');
   }
 
   function adjustStock(bt, delta) {
@@ -196,20 +311,22 @@ export default function Dashboard({ role }) {
             🏠 Home
           </Link>
           <Link to="/centers" className="nav-btn nav-btn-highlight">
-            📍 Find Centers (37)
+            📍 Find Centers
           </Link>
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            className="nav-btn nav-btn-ghost"
-          >
-            ⬇ Export CSV
+          {role === 'bank' && (
+            <button
+              type="button"
+              onClick={playUrgentSiren}
+              className="nav-btn nav-btn-ghost"
+              title="Test urgent audio siren"
+            >
+              🔊 Test Siren
+            </button>
+          )}
+          <button type="button" onClick={handleExportCsv} className="nav-btn nav-btn-ghost">
+            ⬇ CSV
           </button>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="nav-btn nav-btn-primary"
-          >
+          <button type="button" onClick={handleLogout} className="nav-btn nav-btn-primary">
             Sign Out
           </button>
         </div>
@@ -223,7 +340,10 @@ export default function Dashboard({ role }) {
             <p>{ROLE_TITLES[role] || 'Connected to BloodSync.'}</p>
           </div>
           <div className="dashboard-status">
-            <span></span> Live · {SEED_CENTERS.length} Gujarat Centers Loaded
+            <span></span>
+            {urgentPendingCount > 0
+              ? `🚨 ${urgentPendingCount} Urgent Pending`
+              : `Live · ${SEED_CENTERS.length} Gujarat Centers`}
           </div>
         </div>
 
@@ -272,7 +392,8 @@ export default function Dashboard({ role }) {
             ['overview', '📊 Overview & Stock'],
             ['donate', '💉 Pledge Donation'],
             ['request', '🚨 Request Blood'],
-            ['activity', '📋 Activity Queue'],
+            ['activity', `📋 Queue (${allRequests.length + allDonations.length})`],
+            ['notifications', `🔔 Alerts (${notifications.length})`],
           ].map(([id, label]) => (
             <button
               key={id}
@@ -293,7 +414,7 @@ export default function Dashboard({ role }) {
           <div className="card" style={{ padding: 28, marginBottom: 24 }}>
             <h2 style={{ marginBottom: 16, fontSize: '1.2rem' }}>
               {role === 'bank'
-                ? '🩸 Manage Your Center Inventory'
+                ? '🩸 Manage Your Center Inventory (Auto-Synced with Verify/Fulfill)'
                 : '🩸 Gujarat Live Blood Stock Snapshot'}
             </h2>
             <div
@@ -473,7 +594,7 @@ export default function Dashboard({ role }) {
                     checked={reqForm.isUrgent}
                     onChange={(e) => setReqForm({ ...reqForm, isUrgent: e.target.checked })}
                   />
-                  <strong style={{ color: 'var(--primary)' }}>Mark as EMERGENCY Priority</strong>
+                  <strong style={{ color: 'var(--primary)' }}>Mark as EMERGENCY Priority (triggers siren)</strong>
                 </label>
               </div>
               <button type="submit" className="nav-btn nav-btn-primary" style={{ padding: '12px 24px' }}>
@@ -497,10 +618,11 @@ export default function Dashboard({ role }) {
                       style={{
                         padding: 14,
                         borderRadius: 'var(--radius)',
-                        background: r.is_urgent ? 'var(--danger-bg)' : 'var(--surface-alt)',
-                        border: `1px solid ${r.is_urgent ? 'var(--danger-border)' : 'var(--border)'}`,
+                        background: r.is_urgent && r.status === 'pending' ? 'var(--danger-bg)' : 'var(--surface-alt)',
+                        border: `1px solid ${r.is_urgent && r.status === 'pending' ? 'var(--danger-border)' : 'var(--border)'}`,
                         display: 'flex',
                         justifyContent: 'space-between',
+                        alignItems: 'center',
                         gap: 12,
                         flexWrap: 'wrap',
                       }}
@@ -508,15 +630,30 @@ export default function Dashboard({ role }) {
                       <div>
                         <strong>
                           {r.is_urgent ? '🚨 URGENT · ' : ''}
-                          {r.blood_type} ({r.units} units)
+                          {r.blood_type} ({r.units} units) — {r.requester_name}
                         </strong>
                         <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
                           {r.center_name || 'Center'} · {r.location_address || ''}
                         </div>
                       </div>
-                      <span style={{ fontWeight: 700, fontSize: '0.8rem', color: 'var(--primary)', textTransform: 'uppercase' }}>
-                        {r.status}
-                      </span>
+                      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                        <Link to={`/request/${r.id}`} className="nav-btn nav-btn-ghost" style={{ border: '1px solid var(--border)' }}>
+                          🗺 Map
+                        </Link>
+                        {r.status === 'pending' && role === 'bank' && (
+                          <button type="button" className="nav-btn nav-btn-primary" onClick={() => fulfillRequest(r)}>
+                            ✓ Approve &amp; Deduct
+                          </button>
+                        )}
+                        {r.status === 'completed' && role === 'hospital' && (
+                          <button type="button" className="nav-btn nav-btn-success" onClick={() => markReceived(r)}>
+                            Mark Received
+                          </button>
+                        )}
+                        <span style={{ fontWeight: 700, fontSize: '0.78rem', color: r.status === 'pending' ? 'var(--primary)' : 'var(--success)', textTransform: 'uppercase' }}>
+                          {r.status}
+                        </span>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -539,6 +676,7 @@ export default function Dashboard({ role }) {
                         border: '1px solid var(--border)',
                         display: 'flex',
                         justifyContent: 'space-between',
+                        alignItems: 'center',
                         gap: 12,
                         flexWrap: 'wrap',
                       }}
@@ -551,14 +689,59 @@ export default function Dashboard({ role }) {
                           {d.center_name || 'Center'} · {d.phone}
                         </div>
                       </div>
-                      <span style={{ fontWeight: 700, fontSize: '0.8rem', color: 'var(--success)', textTransform: 'uppercase' }}>
-                        {d.status}
-                      </span>
+                      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                        {d.status === 'pending' && role === 'bank' && (
+                          <button type="button" className="nav-btn nav-btn-success" onClick={() => verifyDonation(d)}>
+                            ✓ Verify &amp; Add Stock
+                          </button>
+                        )}
+                        {d.status === 'completed' && (
+                          <Link to={`/certificate/${d.id}`} className="nav-btn nav-btn-highlight">
+                            📜 Print Certificate
+                          </Link>
+                        )}
+                        <span style={{ fontWeight: 700, fontSize: '0.78rem', color: d.status === 'completed' ? 'var(--success)' : 'var(--warning)', textTransform: 'uppercase' }}>
+                          {d.status}
+                        </span>
+                      </div>
                     </div>
                   ))}
                 </div>
               )}
             </div>
+          </div>
+        )}
+
+        {activeTab === 'notifications' && (
+          <div className="card" style={{ padding: 24 }}>
+            <h3 style={{ marginBottom: 12 }}>🔔 Notifications &amp; Dispatch Log ({notifications.length})</h3>
+            {notifications.length === 0 ? (
+              <p style={{ color: 'var(--text-secondary)' }}>
+                No alerts yet. Submit a donation or blood request to see live notifications here.
+              </p>
+            ) : (
+              <div style={{ display: 'grid', gap: 10 }}>
+                {notifications.map((n) => (
+                  <div
+                    key={n.id}
+                    style={{
+                      padding: 14,
+                      borderRadius: 'var(--radius)',
+                      background: n.type === 'emergency' ? 'var(--danger-bg)' : 'var(--surface-alt)',
+                      border: `1px solid ${n.type === 'emergency' ? 'var(--danger-border)' : 'var(--border)'}`,
+                    }}
+                  >
+                    <strong>{n.subject}</strong>
+                    <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+                      {n.message}
+                    </p>
+                    <small style={{ color: 'var(--text-muted)' }}>
+                      {new Date(n.created_at).toLocaleString()}
+                    </small>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </main>

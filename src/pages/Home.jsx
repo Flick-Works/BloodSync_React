@@ -55,7 +55,7 @@ export default function Home() {
           >
             🩸 Check Eligibility
           </button>
-          <Link to="/status" className="nav-btn nav-btn-ghost">
+          <Link to="/verify" className="nav-btn nav-btn-ghost">
             📜 Verify Certificate
           </Link>
           <Link to="/centers" className="nav-btn nav-btn-highlight">

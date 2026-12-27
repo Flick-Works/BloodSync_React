@@ -161,6 +161,17 @@ export default function Login() {
                     }}
                   >
                     <label className="form-label">Password</label>
+                    <Link
+                      to="/forgot-password"
+                      style={{
+                        fontSize: '0.8rem',
+                        color: 'var(--primary)',
+                        textDecoration: 'none',
+                        fontWeight: 600,
+                      }}
+                    >
+                      Forgot Password?
+                    </Link>
                   </div>
                   <div className="password-wrapper">
                     <input

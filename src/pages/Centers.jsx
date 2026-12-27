@@ -7,6 +7,7 @@ import {
   findAvailableCenters,
   getCompatibleDonorTypes,
 } from '../lib/bloodLogic';
+import LeafletMap from '../components/LeafletMap';
 import Footer from '../components/Footer';
 
 export default function Centers() {
@@ -18,6 +19,7 @@ export default function Centers() {
   const [searchText, setSearchText] = useState('');
   const [coords, setCoords] = useState(null);
   const [gpsStatus, setGpsStatus] = useState('');
+  const [viewMode, setViewMode] = useState('list');
   const [allCenters, setAllCenters] = useState(SEED_CENTERS);
 
   useEffect(() => {
@@ -202,6 +204,22 @@ export default function Centers() {
             <button type="button" className="nav-btn nav-btn-highlight" onClick={locateMe}>
               📍 Sort by Nearest GPS
             </button>
+            <button
+              type="button"
+              className={`nav-btn ${viewMode === 'list' ? 'nav-btn-primary' : 'nav-btn-ghost'}`}
+              style={{ border: viewMode === 'list' ? 'none' : '1px solid var(--border)' }}
+              onClick={() => setViewMode('list')}
+            >
+              ☰ List
+            </button>
+            <button
+              type="button"
+              className={`nav-btn ${viewMode === 'map' ? 'nav-btn-primary' : 'nav-btn-ghost'}`}
+              style={{ border: viewMode === 'map' ? 'none' : '1px solid var(--border)' }}
+              onClick={() => setViewMode('map')}
+            >
+              🗺 Map View
+            </button>
             <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
               Units needed:
               <input
@@ -227,6 +245,24 @@ export default function Centers() {
           )}
         </div>
 
+        {viewMode === 'map' ? (
+          <div className="card" style={{ padding: 16 }}>
+            <LeafletMap
+              height={520}
+              markers={results
+                .filter((c) => c.latitude != null && c.longitude != null)
+                .map((c) => ({
+                  lat: c.latitude,
+                  lng: c.longitude,
+                  popupHtml: `<strong>${c.name}</strong><br/>${c.city} · ${c.role.toUpperCase()}<br/>${
+                    bloodType
+                      ? `Matched ${c.matchedType}: <b>${c.matchedUnits} units</b><br/>`
+                      : ''
+                  }${c.phone ? `📞 ${c.phone}<br/>` : ''}<a href="https://www.google.com/maps/dir/?api=1&destination=${c.latitude},${c.longitude}" target="_blank" rel="noopener noreferrer">Directions ↗</a>`,
+                }))}
+            />
+          </div>
+        ) : (
         <div className="portal-grid">
           {results.map((c) => (
             <div key={`${c.isLive ? 'live' : 'seed'}-${c.id}`} className="portal-card">
@@ -312,6 +348,7 @@ export default function Centers() {
             </div>
           ))}
         </div>
+        )}
       </main>
 
       <Footer />
