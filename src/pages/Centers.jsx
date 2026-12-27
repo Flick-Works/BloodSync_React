@@ -8,6 +8,8 @@ import {
   getCompatibleDonorTypes,
 } from '../lib/bloodLogic';
 import LeafletMap from '../components/LeafletMap';
+import { escapeHtml } from '../lib/security';
+import { SkeletonGrid } from '../components/Skeleton';
 import Footer from '../components/Footer';
 
 export default function Centers() {
@@ -20,11 +22,16 @@ export default function Centers() {
   const [coords, setCoords] = useState(null);
   const [gpsStatus, setGpsStatus] = useState('');
   const [viewMode, setViewMode] = useState('list');
+  const [loading, setLoading] = useState(true);
   const [allCenters, setAllCenters] = useState(SEED_CENTERS);
 
   useEffect(() => {
     async function loadLiveCenters() {
-      if (!supabase) return;
+      if (!supabase) {
+        setLoading(false);
+        return;
+      }
+      setLoading(true);
 
       const [
         { data: dbCenters },
@@ -65,6 +72,7 @@ export default function Centers() {
       }));
 
       setAllCenters([...mergedLive, ...baseCenters]);
+      setLoading(false);
     }
     loadLiveCenters();
   }, []);
@@ -255,7 +263,9 @@ export default function Centers() {
           )}
         </div>
 
-        {viewMode === 'map' ? (
+        {loading ? (
+          <SkeletonGrid count={6} lines={3} />
+        ) : viewMode === 'map' ? (
           <div className="card" style={{ padding: 16 }}>
             <LeafletMap
               height={520}
@@ -264,11 +274,11 @@ export default function Centers() {
                 .map((c) => ({
                   lat: c.latitude,
                   lng: c.longitude,
-                  popupHtml: `<strong>${c.name}</strong><br/>${c.city} · ${c.role.toUpperCase()}<br/>${
+                  popupHtml: `<strong>${escapeHtml(c.name)}</strong><br/>${escapeHtml(c.city)} · ${escapeHtml(String(c.role || '').toUpperCase())}<br/>${
                     bloodType
-                      ? `Matched ${c.matchedType}: <b>${c.matchedUnits} units</b><br/>`
+                      ? `Matched ${escapeHtml(c.matchedType)}: <b>${Number(c.matchedUnits || 0)} units</b><br/>`
                       : ''
-                  }${c.phone ? `📞 ${c.phone}<br/>` : ''}<a href="https://www.google.com/maps/dir/?api=1&destination=${c.latitude},${c.longitude}" target="_blank" rel="noopener noreferrer">Directions ↗</a>`,
+                  }${c.phone ? `📞 ${escapeHtml(c.phone)}<br/>` : ''}<a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.latitude)},${encodeURIComponent(c.longitude)}" target="_blank" rel="noopener noreferrer">Directions ↗</a>`,
                 }))}
             />
           </div>

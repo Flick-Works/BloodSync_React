@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { checkRateLimit, sanitizeText } from '../lib/security';
 import Footer from '../components/Footer';
 
 export default function Register() {
@@ -47,10 +48,18 @@ export default function Register() {
     e.preventDefault();
     setError('');
     setMessage('');
+    const rl = checkRateLimit('register', { maxAttempts: 4, windowMs: 60_000 });
+    if (!rl.allowed) {
+      setError(`Too many signup attempts. Please wait ${rl.retryAfterSec}s.`);
+      return;
+    }
     setSubmitting(true);
     try {
       const data = await signUp({
         ...form,
+        name: sanitizeText(form.name, 100),
+        city: sanitizeText(form.city, 80),
+        address: sanitizeText(form.address, 200),
         role,
         age: role === 'user' ? computedAge : null,
       });

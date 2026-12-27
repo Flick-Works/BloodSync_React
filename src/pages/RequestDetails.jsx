@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import LeafletMap from '../components/LeafletMap';
+import { escapeHtml } from '../lib/security';
+import { SkeletonCard } from '../components/Skeleton';
 import Footer from '../components/Footer';
 import { supabase } from '../lib/supabase';
 
@@ -52,9 +54,7 @@ export default function RequestDetails() {
 
       <main className="page-wrapper user-dashboard">
         {loading ? (
-          <div className="card" style={{ padding: 32, textAlign: 'center' }}>
-            Loading request location...
-          </div>
+          <SkeletonCard lines={4} height={320} />
         ) : !req ? (
           <div className="card" style={{ padding: 32, textAlign: 'center' }}>
             <h2>Request not found</h2>
@@ -94,7 +94,7 @@ export default function RequestDetails() {
                   {
                     lat,
                     lng,
-                    popupHtml: `<strong>${req.is_urgent ? '🚨 URGENT: ' : ''}${req.blood_type} (${req.units} units)</strong><br/>${req.location_address || 'Delivery Location'}`,
+                    popupHtml: `<strong>${req.is_urgent ? '🚨 URGENT: ' : ''}${escapeHtml(req.blood_type)} (${Number(req.units || 0)} units)</strong><br/>${escapeHtml(req.location_address || 'Delivery Location')}`,
                   },
                 ]}
               />

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { checkRateLimit } from '../lib/security';
 import Footer from '../components/Footer';
 
 const ROLE_NAMES = {
@@ -31,6 +32,11 @@ export default function Login() {
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
+    const rl = checkRateLimit('login', { maxAttempts: 5, windowMs: 60_000 });
+    if (!rl.allowed) {
+      setError(`Too many login attempts. Please wait ${rl.retryAfterSec}s and try again.`);
+      return;
+    }
     setSubmitting(true);
     try {
       const { profile } = await signIn(email.trim(), password);

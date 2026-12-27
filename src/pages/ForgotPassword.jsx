@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { checkRateLimit } from '../lib/security';
 import Footer from '../components/Footer';
 
 export default function ForgotPassword() {
@@ -13,6 +14,11 @@ export default function ForgotPassword() {
     e.preventDefault();
     setError('');
     setMessage('');
+    const rl = checkRateLimit('forgot_password', { maxAttempts: 3, windowMs: 60_000 });
+    if (!rl.allowed) {
+      setError(`Too many reset requests. Please wait ${rl.retryAfterSec}s.`);
+      return;
+    }
     if (!supabase) {
       setError('Supabase is not configured. Check your .env file.');
       return;
