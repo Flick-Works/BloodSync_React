@@ -483,8 +483,9 @@ export default function Dashboard({ role }) {
         )}
 
         {activeTab === 'donate' && (
-          <div className="card" style={{ padding: 28, maxWidth: 680 }}>
-            <h2 style={{ marginBottom: 16 }}>💉 Donate Blood</h2>
+          <div className="dashboard-split">
+          <div className="card" style={{ padding: 28 }}>
+            <h2 style={{ marginBottom: 16, fontSize: '1.2rem' }}>💉 Donate Blood</h2>
             <form onSubmit={submitDonation}>
               <div className="form-group">
                 <label className="form-label">Select Blood Center</label>
@@ -536,16 +537,31 @@ export default function Dashboard({ role }) {
                   required
                 />
               </div>
-              <button type="submit" className="nav-btn nav-btn-primary" style={{ padding: '12px 24px' }}>
+              <button type="submit" className="nav-btn nav-btn-primary" style={{ padding: '12px 24px', width: '100%' }}>
                 Donate Blood ↗
               </button>
             </form>
           </div>
+
+          <aside className="card" style={{ padding: 24 }}>
+            <h3 style={{ fontSize: '1rem', marginBottom: 6 }}>Donor Eligibility Guide</h3>
+            <p style={{ fontSize: '0.84rem', color: '#64748b' }}>
+              Quick clinical checklist before visiting the blood center.
+            </p>
+            <div className="info-list">
+              <div className="info-item">✅ <span>Age between <strong>18 and 65–75</strong> years and weight above <strong>50 kg</strong>.</span></div>
+              <div className="info-item">💧 <span>Stay well hydrated and have a light meal before donating.</span></div>
+              <div className="info-item">🕒 <span>Standard gap of <strong>90 days</strong> between whole-blood donations.</span></div>
+              <div className="info-item">📜 <span>Get a <strong>verified printable certificate</strong> after bank confirmation.</span></div>
+            </div>
+          </aside>
+          </div>
         )}
 
         {activeTab === 'request' && (
-          <div className="card" style={{ padding: 28, maxWidth: 680 }}>
-            <h2 style={{ marginBottom: 8 }}>🚨 Submit Blood Request</h2>
+          <div className="dashboard-split">
+          <div className="card" style={{ padding: 28 }}>
+            <h2 style={{ marginBottom: 8, fontSize: '1.2rem' }}>🚨 Submit Blood Request</h2>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem', marginBottom: 16 }}>
               ABO/Rh Compatible Donor Groups for <strong>{reqForm.bloodType}</strong>:{' '}
               {getCompatibleDonorTypes(reqForm.bloodType).join(', ')}
@@ -611,10 +627,40 @@ export default function Dashboard({ role }) {
                   <strong style={{ color: 'var(--primary)' }}>Mark as EMERGENCY Priority (triggers siren)</strong>
                 </label>
               </div>
-              <button type="submit" className="nav-btn nav-btn-primary" style={{ padding: '12px 24px' }}>
+              <button type="submit" className="nav-btn nav-btn-primary" style={{ padding: '12px 24px', width: '100%' }}>
                 Submit Blood Request ↗
               </button>
             </form>
+          </div>
+
+          <aside className="card" style={{ padding: 24 }}>
+            <h3 style={{ fontSize: '1rem', marginBottom: 6 }}>Compatible Blood Groups</h3>
+            <p style={{ fontSize: '0.84rem', color: '#64748b' }}>
+              For <strong>{reqForm.bloodType}</strong>, patients can safely receive from:
+            </p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
+              {getCompatibleDonorTypes(reqForm.bloodType).map((bt) => (
+                <span
+                  key={bt}
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: 999,
+                    fontSize: '0.84rem',
+                    fontWeight: 700,
+                    background: bt === reqForm.bloodType ? '#fee2e2' : '#f1f5f9',
+                    color: bt === reqForm.bloodType ? '#b91c1c' : '#334155',
+                    border: `1px solid ${bt === reqForm.bloodType ? '#fecaca' : '#cbd5e1'}`,
+                  }}
+                >
+                  {bt}
+                </span>
+              ))}
+            </div>
+            <div className="info-list" style={{ marginTop: 18 }}>
+              <div className="info-item">🚨 <span>Toggle <strong>Emergency</strong> to alert the blood bank with priority siren.</span></div>
+              <div className="info-item">📍 <span>Need a nearby bank? <Link to="/centers" style={{ color: '#dc2626', fontWeight: 600 }}>Open Centers Map ↗</Link></span></div>
+            </div>
+          </aside>
           </div>
         )}
 

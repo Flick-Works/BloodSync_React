@@ -503,6 +503,130 @@
   }
 }
 
+/* ===== Clean White Modern Hospital UI Override ===== */
+body,
+body:has(.landing-page),
+body:has(.user-dashboard),
+body:has(.bank-dashboard),
+body:has(.auth-layout) {
+  background: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+.navbar {
+  background: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+
+.card,
+.portal-card,
+.auth-card,
+.auth-layout,
+.skeleton-card {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+  backdrop-filter: none !important;
+}
+
+.user-dashboard {
+  max-width: 1120px !important;
+  padding-top: 28px !important;
+  padding-bottom: 48px !important;
+}
+
+.user-dashboard .page-header {
+  padding: 0 0 18px 0 !important;
+  margin-bottom: 20px !important;
+  border: none !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.user-dashboard .page-header::after {
+  display: none !important;
+}
+
+.user-dashboard .page-header h1 {
+  font-size: 1.55rem !important;
+  font-weight: 700 !important;
+  color: #0f172a !important;
+  margin-bottom: 2px !important;
+}
+
+.user-dashboard .page-header p {
+  font-size: 0.9rem !important;
+  color: #64748b !important;
+}
+
+.dashboard-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .dashboard-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 0.88rem;
+  color: #334155;
+}
+
+.nav-btn-primary,
+.btn-primary {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  border-color: #dc2626 !important;
+  box-shadow: none !important;
+}
+
+.nav-btn-primary:hover,
+.btn-primary:hover {
+  background: #b91c1c !important;
+  border-color: #b91c1c !important;
+}
+
+.form-input {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+.form-input:focus {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12) !important;
+}
+
+.bloodsync-footer-pill {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+
 /* Global Skeleton Shimmer Loading */
 @keyframes bs-shimmer {
   0% { background-position: 200% 0; }
