@@ -115,6 +115,7 @@ export default function Dashboard({ role }) {
     const firstBank = SEED_CENTERS.find((c) => c.role === 'bank');
     return { ...(firstBank?.stock || {}) };
   });
+  const [stockDraft, setStockDraft] = useState(null);
 
   const [donateForm, setDonateForm] = useState({
     centerId: String(SEED_CENTERS[0]?.id || 1),
@@ -313,11 +314,34 @@ export default function Dashboard({ role }) {
   }
 
   function adjustStock(bt, delta) {
-    setBankStock((prev) => ({
-      ...prev,
-      [bt]: Math.max(0, Number(prev[bt] || 0) + delta),
-    }));
+    setStockDraft((prev) => {
+      const base = prev ? { ...prev } : { ...bankStock };
+      base[bt] = Math.max(0, Number(base[bt] || 0) + delta);
+      return base;
+    });
   }
+
+  function saveStockDraft() {
+    if (!stockDraft) return;
+    const changes = BLOOD_TYPES.filter(
+      (bt) => Number(stockDraft[bt] || 0) !== Number(bankStock[bt] || 0)
+    ).map((bt) => `${bt}: ${bankStock[bt] || 0} → ${stockDraft[bt] || 0}`);
+    setBankStock(stockDraft);
+    setStockDraft(null);
+    if (changes.length > 0) {
+      pushNotification('Inventory updated', changes.join(', '));
+      flash(`Stock saved (${changes.length} blood group${changes.length > 1 ? 's' : ''} updated).`);
+    }
+  }
+
+  function discardStockDraft() {
+    setStockDraft(null);
+  }
+
+  const displayedStock = stockDraft || bankStock;
+  const hasStockChanges =
+    stockDraft !== null &&
+    BLOOD_TYPES.some((bt) => Number(stockDraft[bt] || 0) !== Number(bankStock[bt] || 0));
 
   function handleExportCsv() {
     exportReportCsv({
@@ -440,22 +464,65 @@ export default function Dashboard({ role }) {
         {activeTab === 'overview' && role === 'bank' && (
           <section className="us-panel">
             <div className="us-panel-head">
-              <h2>Blood inventory</h2>
-              <span className="us-meta">Units by blood group</span>
+              <div>
+                <h2>Blood inventory</h2>
+                <span className="us-meta">Adjust counts, then click Save changes to apply</span>
+              </div>
+              {hasStockChanges && (
+                <div className="us-draft-actions">
+                  <button type="button" className="us-btn-outline" onClick={discardStockDraft}>
+                    Discard
+                  </button>
+                  <button type="button" className="us-btn-primary us-btn-sm" onClick={saveStockDraft}>
+                    <Check size={15} strokeWidth={1.75} /> Save changes
+                  </button>
+                </div>
+              )}
             </div>
-            <div className="us-stock-grid">
+            <div className="us-stock-grid-4">
               {BLOOD_TYPES.map((bt) => {
-                const qty = Number(bankStock[bt] || 0);
+                const qty = Number(displayedStock[bt] || 0);
+                const orig = Number(bankStock[bt] || 0);
+                const diff = qty - orig;
+                const level = qty < 5 ? 'is-low' : qty < 10 ? 'is-mid' : 'is-ok';
+                const pct = Math.min(100, Math.round((qty / 25) * 100));
                 return (
-                  <div key={bt} className={`us-stock-cell ${qty < 5 ? 'is-low' : ''}`}>
-                    <span className="us-bt">{bt}</span>
-                    <strong className="us-qty">{qty}</strong>
-                    <span className="us-unit-label">units</span>
-                    <div className="us-steppers">
-                      <button type="button" onClick={() => adjustStock(bt, -1)} aria-label={`Decrease ${bt}`}>
+                  <div
+                    key={bt}
+                    className={`us-stock-cell-v2 ${level} ${diff !== 0 ? 'is-dirty' : ''}`}
+                  >
+                    <div className="us-stock-top">
+                      <span className="us-bt-v2">{bt}</span>
+                      {diff !== 0 ? (
+                        <span className="us-diff-tag">
+                          {diff > 0 ? `+${diff}` : diff}
+                        </span>
+                      ) : (
+                        <span className="us-level-text">
+                          {qty < 5 ? 'Low' : qty < 10 ? 'Moderate' : 'Healthy'}
+                        </span>
+                      )}
+                    </div>
+                    <div className="us-qty-row">
+                      <strong className="us-qty">{qty}</strong>
+                      <span className="us-unit-label">units</span>
+                    </div>
+                    <div className="us-bar">
+                      <span style={{ width: `${pct}%` }} />
+                    </div>
+                    <div className="us-steppers-v2">
+                      <button
+                        type="button"
+                        onClick={() => adjustStock(bt, -1)}
+                        aria-label={`Decrease ${bt}`}
+                      >
                         −
                       </button>
-                      <button type="button" onClick={() => adjustStock(bt, 1)} aria-label={`Increase ${bt}`}>
+                      <button
+                        type="button"
+                        onClick={() => adjustStock(bt, 1)}
+                        aria-label={`Increase ${bt}`}
+                      >
                         +
                       </button>
                     </div>

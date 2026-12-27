@@ -2790,6 +2790,134 @@ body:has(.auth-layout) {
   }
 }
 
+/* ===== Blood Bank Inventory V2 (4x2 Grid + Level Bars + Draft Save) ===== */
+.us-draft-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.us-stock-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.us-stock-cell-v2 {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.us-stock-cell-v2.is-dirty {
+  border-color: #2563eb;
+  background: #f8fbff;
+}
+
+.us-stock-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.us-bt-v2 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #dc2626;
+}
+
+.us-level-text {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.us-diff-tag {
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  font-variant-numeric: tabular-nums;
+}
+
+.us-qty-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.us-qty-row .us-qty {
+  margin: 0;
+  font-size: 1.7rem;
+  line-height: 1;
+}
+
+.us-bar {
+  height: 6px;
+  border-radius: 4px;
+  background: #f1f5f9;
+  overflow: hidden;
+}
+
+.us-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #16a34a;
+  transition: width 0.2s ease;
+}
+
+.us-stock-cell-v2.is-mid .us-bar span {
+  background: #d97706;
+}
+
+.us-stock-cell-v2.is-low .us-bar span {
+  background: #dc2626;
+}
+
+.us-steppers-v2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.us-steppers-v2 button {
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #1e293b;
+  font-size: 1.1rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.us-steppers-v2 button:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+@media (max-width: 900px) {
+  .us-stock-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .us-stock-grid-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Global Skeleton Shimmer Loading */
 @keyframes bs-shimmer {
   0% { background-position: 200% 0; }
