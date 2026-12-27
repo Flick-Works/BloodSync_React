@@ -109,10 +109,12 @@ export default function Dashboard({ role }) {
     isUrgent: false,
   });
 
+  const [dbCenters, setDbCenters] = useState(SEED_CENTERS);
+
   useEffect(() => {
     if (!supabase || !user) return;
     async function load() {
-      const [{ data: donRows }, { data: reqRows }] = await Promise.all([
+      const [{ data: donRows }, { data: reqRows }, { data: cRows }, { data: ciRows }] = await Promise.all([
         supabase.from('donations').select('*').order('created_at', { ascending: false }).limit(25),
         supabase
           .from('requests')
@@ -120,11 +122,33 @@ export default function Dashboard({ role }) {
           .order('is_urgent', { ascending: false })
           .order('created_at', { ascending: false })
           .limit(25),
+        supabase.from('centers').select('*').order('city').order('name'),
+        supabase.from('center_inventory').select('center_id, blood_type, units'),
       ]);
       if (donRows) setLiveDonations(donRows);
       if (reqRows) setLiveRequests(reqRows);
+      if (cRows && cRows.length > 0) {
+        const invMap = {};
+        (ciRows || []).forEach((r) => {
+          if (!invMap[r.center_id]) invMap[r.center_id] = {};
+          invMap[r.center_id][r.blood_type] = r.units;
+        });
+        setDbCenters(cRows.map((c) => ({ ...c, stock: invMap[c.id] || {} })));
+      }
     }
     load();
+
+    // Realtime subscriptions for live updates across sessions
+    const channel = supabase
+      .channel('bloodsync-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'donations' }, load)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'requests' }, load)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'inventory' }, load)
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [user]);
 
   useEffect(() => {
@@ -143,7 +167,7 @@ export default function Dashboard({ role }) {
   const inventorySummary = useMemo(() => {
     const totals = BLOOD_TYPES.reduce((acc, t) => ({ ...acc, [t]: 0 }), {});
     let grand = 0;
-    SEED_CENTERS.forEach((c) => {
+    dbCenters.forEach((c) => {
       BLOOD_TYPES.forEach((bt) => {
         const qty = Number(c.stock?.[bt] || 0);
         totals[bt] += qty;
@@ -154,7 +178,7 @@ export default function Dashboard({ role }) {
       grand,
       rows: BLOOD_TYPES.map((t) => ({ blood_type: t, units: totals[t] })),
     };
-  }, []);
+  }, [dbCenters]);
 
   const allDonations = [...liveDonations, ...demoDonations];
   const allRequests = [...liveRequests, ...demoRequests].sort(
@@ -640,6 +664,17 @@ export default function Dashboard({ role }) {
                         <Link to={`/request/${r.id}`} className="nav-btn nav-btn-ghost" style={{ border: '1px solid var(--border)' }}>
                           🗺 Map
                         </Link>
+                        {r.phone && (
+                          <a
+                            href={`https://wa.me/${String(r.phone).replace(/\D/g, '')}?text=${encodeURIComponent(`BloodSync Alert: ${r.units} unit(s) of ${r.blood_type} request status is ${String(r.status).toUpperCase()}.`)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="nav-btn nav-btn-ghost"
+                            style={{ border: '1px solid var(--success-border)', color: 'var(--success)' }}
+                          >
+                            💬 WhatsApp
+                          </a>
+                        )}
                         {r.status === 'pending' && role === 'bank' && (
                           <button type="button" className="nav-btn nav-btn-primary" onClick={() => fulfillRequest(r)}>
                             ✓ Approve &amp; Deduct

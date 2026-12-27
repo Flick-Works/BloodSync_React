@@ -73,13 +73,13 @@ export function AuthProvider({ children }) {
     return { user: data.user, profile: prof };
   }
 
-  async function signUp({ email, password, name, role, phone, city, address }) {
+  async function signUp({ email, password, name, role, phone, city, address, date_of_birth, age }) {
     if (!supabase) throw new Error('Supabase is not configured. Check your .env file.');
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
-        data: { name, role, phone, city, address },
+        data: { name, role, phone, city, address, date_of_birth, age },
       },
     });
     if (error) throw error;

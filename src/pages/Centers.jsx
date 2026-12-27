@@ -25,33 +25,46 @@ export default function Centers() {
   useEffect(() => {
     async function loadLiveCenters() {
       if (!supabase) return;
-      const { data: liveProfiles } = await supabase
-        .from('profiles')
-        .select('id, name, role, city, address, phone, latitude, longitude')
-        .in('role', ['bank', 'hospital']);
 
-      const { data: invRows } = await supabase
-        .from('inventory')
-        .select('center_id, blood_type, units');
+      const [
+        { data: dbCenters },
+        { data: dbCenterInv },
+        { data: liveProfiles },
+        { data: liveInv },
+      ] = await Promise.all([
+        supabase.from('centers').select('*').order('city').order('name'),
+        supabase.from('center_inventory').select('center_id, blood_type, units'),
+        supabase
+          .from('profiles')
+          .select('id, name, role, city, address, phone, latitude, longitude')
+          .in('role', ['bank', 'hospital']),
+        supabase.from('inventory').select('center_id, blood_type, units'),
+      ]);
 
-      if (!liveProfiles || liveProfiles.length === 0) {
-        setAllCenters(SEED_CENTERS);
-        return;
-      }
-
-      const invMap = {};
-      (invRows || []).forEach((r) => {
-        if (!invMap[r.center_id]) invMap[r.center_id] = {};
-        invMap[r.center_id][r.blood_type] = r.units;
+      const dbInvMap = {};
+      (dbCenterInv || []).forEach((r) => {
+        if (!dbInvMap[r.center_id]) dbInvMap[r.center_id] = {};
+        dbInvMap[r.center_id][r.blood_type] = r.units;
       });
 
-      const mergedLive = liveProfiles.map((p) => ({
+      const baseCenters =
+        dbCenters && dbCenters.length > 0
+          ? dbCenters.map((c) => ({ ...c, stock: dbInvMap[c.id] || {} }))
+          : SEED_CENTERS;
+
+      const liveInvMap = {};
+      (liveInv || []).forEach((r) => {
+        if (!liveInvMap[r.center_id]) liveInvMap[r.center_id] = {};
+        liveInvMap[r.center_id][r.blood_type] = r.units;
+      });
+
+      const mergedLive = (liveProfiles || []).map((p) => ({
         ...p,
         isLive: true,
-        stock: invMap[p.id] || {},
+        stock: liveInvMap[p.id] || {},
       }));
 
-      setAllCenters([...mergedLive, ...SEED_CENTERS]);
+      setAllCenters([...mergedLive, ...baseCenters]);
     }
     loadLiveCenters();
   }, []);
@@ -146,10 +159,7 @@ export default function Centers() {
           style={{ marginBottom: 20, maxWidth: '100%' }}
           onSubmit={applyFilter}
         >
-          <div
-            className="home-center-search-fields"
-            style={{ gridTemplateColumns: '1.2fr 1fr 0.7fr 0.9fr auto' }}
-          >
+          <div className="centers-search-grid">
             <input
               type="text"
               placeholder="Search name or area..."

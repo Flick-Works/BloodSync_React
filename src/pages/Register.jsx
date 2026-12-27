@@ -16,6 +16,7 @@ export default function Register() {
     name: '',
     email: '',
     phone: '+91 ',
+    date_of_birth: '',
     city: '',
     address: '',
     password: '',
@@ -24,6 +25,19 @@ export default function Register() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  function computeAge(dobStr) {
+    if (!dobStr) return null;
+    const birth = new Date(dobStr);
+    if (Number.isNaN(birth.getTime())) return null;
+    const today = new Date();
+    let age = today.getFullYear() - birth.getFullYear();
+    const m = today.getMonth() - birth.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age -= 1;
+    return age >= 0 && age <= 120 ? age : null;
+  }
+
+  const computedAge = computeAge(form.date_of_birth);
 
   function updateField(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -35,7 +49,11 @@ export default function Register() {
     setMessage('');
     setSubmitting(true);
     try {
-      const data = await signUp({ ...form, role });
+      const data = await signUp({
+        ...form,
+        role,
+        age: role === 'user' ? computedAge : null,
+      });
       if (data?.session) {
         navigate(`/${role}`, { replace: true });
       } else {
@@ -180,6 +198,27 @@ export default function Register() {
                     required
                   />
                 </div>
+
+                {role === 'user' && (
+                  <div className="form-group">
+                    <label className="form-label">Date of Birth</label>
+                    <input
+                      type="date"
+                      className="form-input"
+                      max={new Date().toISOString().slice(0, 10)}
+                      value={form.date_of_birth}
+                      onChange={(e) => updateField('date_of_birth', e.target.value)}
+                    />
+                    {computedAge !== null && (
+                      <div className="age-preview">
+                        Age: {computedAge}{' '}
+                        {computedAge < 18
+                          ? '(Note: Donors must be 18+ to donate)'
+                          : '· Eligible donor age ✓'}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {(role === 'hospital' || role === 'bank') && (
                   <>
