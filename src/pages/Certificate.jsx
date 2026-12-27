@@ -185,8 +185,34 @@ export default function Certificate() {
               </p>
             </div>
 
-            {/* Footer Verified Seal, QR & Date Issued */}
-            <footer className="cert3-foot cert3-foot-clean">
+            {/* Footer Official Stamp, Verified Seal, QR & Record Details */}
+            <footer className="cert3-foot">
+              <div className="cert3-stamp-wrap" aria-label="Official BloodSync Stamp">
+                <svg width="116" height="116" viewBox="0 0 120 120">
+                  <defs>
+                    <path id="stampTop" d="M 18,60 A 42,42 0 1,1 102,60" />
+                    <path id="stampBot" d="M 102,60 A 42,42 0 1,1 18,60" />
+                  </defs>
+                  <circle cx="60" cy="60" r="54" fill="none" stroke="#8b1420" strokeWidth="2.5" opacity="0.78" />
+                  <circle cx="60" cy="60" r="48" fill="none" stroke="#8b1420" strokeWidth="1" strokeDasharray="3 2" opacity="0.78" />
+                  <circle cx="60" cy="60" r="30" fill="none" stroke="#8b1420" strokeWidth="1.5" opacity="0.78" />
+                  <text fontSize="8.5" fontWeight="700" fill="#8b1420" letterSpacing="1.6" opacity="0.82">
+                    <textPath href="#stampTop" startOffset="50%" textAnchor="middle">
+                      BLOODSYNC NETWORK
+                    </textPath>
+                  </text>
+                  <text fontSize="8" fontWeight="700" fill="#8b1420" letterSpacing="1.4" opacity="0.82">
+                    <textPath href="#stampBot" startOffset="50%" textAnchor="middle">
+                      AUTHENTIC RECORD
+                    </textPath>
+                  </text>
+                  <path d="M60 44c5 6 8 10 8 15a8 8 0 1 1-16 0c0-5 3-9 8-15z" fill="#8b1420" opacity="0.72" />
+                  <text x="60" y="79" textAnchor="middle" fontSize="6.5" fontWeight="800" fill="#8b1420" letterSpacing="1" opacity="0.85">
+                    VERIFIED
+                  </text>
+                </svg>
+              </div>
+
               <div className="cert3-mid">
                 <div className="cert3-verified-badge" aria-label="Verified Record">
                   <svg width="68" height="68" viewBox="0 0 100 100">
@@ -200,8 +226,11 @@ export default function Certificate() {
                   <span>Scan to Verify<br />Authenticity</span>
                 </div>
               </div>
-              <div className="cert3-date-clean">
-                Date Issued: <strong>{issueDate}</strong>
+
+              <div className="cert3-meta-box">
+                <div><span>Issue Date</span><strong>{issueDate}</strong></div>
+                <div><span>Certificate ID</span><strong>{certId}</strong></div>
+                <div><span>Record Status</span><strong className="ok">VERIFIED</strong></div>
               </div>
             </footer>
           </div>

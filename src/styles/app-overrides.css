@@ -502,6 +502,43 @@
   color: #334155;
 }
 
+.cert3-stamp-wrap {
+  display: grid;
+  place-items: center;
+  transform: rotate(-12deg);
+}
+
+.cert3-meta-box {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 14px;
+  border: 1px solid #d4af37;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.72);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cert3-meta-box div {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.cert3-meta-box span {
+  color: #64748b;
+}
+
+.cert3-meta-box strong {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.cert3-meta-box strong.ok {
+  color: #166534;
+}
+
 @media print {
   .no-print,
   .navbar,
@@ -3140,6 +3177,43 @@ body:has(.auth-layout) {
   color: #334155;
 }
 
+.cert3-stamp-wrap {
+  display: grid;
+  place-items: center;
+  transform: rotate(-12deg);
+}
+
+.cert3-meta-box {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 14px;
+  border: 1px solid #d4af37;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.72);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cert3-meta-box div {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.cert3-meta-box span {
+  color: #64748b;
+}
+
+.cert3-meta-box strong {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.cert3-meta-box strong.ok {
+  color: #166534;
+}
+
 @media print {
   .cert-page {
     background: #ffffff !important;
@@ -3637,6 +3711,43 @@ body:has(.auth-layout) {
 .cert3-date-clean {
   font-size: 0.84rem;
   color: #334155;
+}
+
+.cert3-stamp-wrap {
+  display: grid;
+  place-items: center;
+  transform: rotate(-12deg);
+}
+
+.cert3-meta-box {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 14px;
+  border: 1px solid #d4af37;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.72);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cert3-meta-box div {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.cert3-meta-box span {
+  color: #64748b;
+}
+
+.cert3-meta-box strong {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.cert3-meta-box strong.ok {
+  color: #166534;
 }
 
 @media print {
