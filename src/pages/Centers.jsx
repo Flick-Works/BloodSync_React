@@ -52,8 +52,8 @@ export default function Centers() {
         supabase.from('centers').select('*').order('city').order('name'),
         supabase.from('center_inventory').select('center_id, blood_type, units'),
         supabase
-          .from('profiles')
-          .select('id, name, role, city, address, phone, latitude, longitude')
+          .from('public_centers_view')
+          .select('id, name, role, city, address, latitude, longitude')
           .in('role', ['bank', 'hospital']),
         supabase.from('inventory').select('center_id, blood_type, units'),
       ]);

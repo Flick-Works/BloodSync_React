@@ -1,10 +1,10 @@
 -- =====================================================================
--- BloodSync — Security Hardening Patch (Fixes Issues 1, 2 & 3)
+-- BloodSync — Security Hardening Patch V2
 -- Safe to run on your EXISTING Supabase database via SQL Editor -> Run
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
--- FIX 1 (HIGH): Prevent Role Escalation on public.profiles
+-- FIX 1 (HIGH): Prevent Client Role Escalation (still allows SQL Editor/admin)
 -- ---------------------------------------------------------------------
 create or replace function public.prevent_profile_role_change()
 returns trigger
@@ -13,7 +13,10 @@ security definer
 set search_path = public
 as $$
 begin
-  if new.role is distinct from old.role then
+  -- Block role changes originating from browser JWT sessions ('authenticated' / 'anon'),
+  -- while still allowing legitimate admin promotion from SQL Editor / service_role.
+  if new.role is distinct from old.role
+     and coalesce(current_setting('request.jwt.claim.role', true), '') in ('authenticated', 'anon') then
     raise exception 'Changing role is not allowed from client requests.';
   end if;
   return new;
@@ -25,31 +28,20 @@ create trigger trg_prevent_profile_role_change
   before update on public.profiles
   for each row execute function public.prevent_profile_role_change();
 
--- Tighten signup trigger: prevent arbitrary privileged roles via metadata
+-- Restrict self-signup to 'user' by default (verified hospitals/banks approved by admin)
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
 security definer
 set search_path = public
 as $$
-declare
-  v_requested_role text := coalesce(new.raw_user_meta_data->>'role', 'user');
-  v_safe_role text;
 begin
-  -- Restrict self-signup to 'user' by default.
-  -- Promote verified hospitals/banks manually via Supabase SQL Editor or Admin panel.
-  if v_requested_role in ('user') then
-    v_safe_role := v_requested_role;
-  else
-    v_safe_role := 'user';
-  end if;
-
   insert into public.profiles (id, name, email, role, phone, city, address)
   values (
     new.id,
     coalesce(new.raw_user_meta_data->>'name', split_part(new.email, '@', 1)),
     new.email,
-    v_safe_role,
+    'user',
     new.raw_user_meta_data->>'phone',
     new.raw_user_meta_data->>'city',
     new.raw_user_meta_data->>'address'
@@ -60,16 +52,13 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------
--- FIX 2 (HIGH): Restrict Request Status Transitions via Safe RPCs
+-- FIX 2 (HIGH): Restrict Request Status Transitions to Safe RPCs
 -- ---------------------------------------------------------------------
 drop policy if exists "Requesters or assigned centers can update requests" on public.requests;
+drop policy if exists "Only assigned centers can update requests" on public.requests;
 
--- Only allow direct updates by the assigned center for non-status metadata if needed;
--- requesters must use mark_request_received() RPC below.
-create policy "Only assigned centers can update requests"
-  on public.requests for update
-  using (auth.uid() = center_id)
-  with check (auth.uid() = center_id);
+-- Revoke direct UPDATE so status transitions MUST go through RPCs below
+revoke update on public.requests from authenticated, anon;
 
 -- Restricted RPC: requester can ONLY transition completed -> received
 create or replace function public.mark_request_received(p_request_id bigint)
@@ -106,14 +95,18 @@ begin
 end;
 $$;
 
+-- Explicitly revoke PUBLIC/anon execute permissions on both RPCs
+revoke all on function public.mark_request_received(bigint) from public, anon;
 grant execute on function public.mark_request_received(bigint) to authenticated;
+
+revoke all on function public.fulfill_blood_request(bigint) from public, anon;
+grant execute on function public.fulfill_blood_request(bigint) to authenticated;
 
 -- ---------------------------------------------------------------------
 -- FIX 3 (MEDIUM): Minimize Public Profile Data Exposure
 -- ---------------------------------------------------------------------
 drop policy if exists "Public can view blood banks and hospitals" on public.profiles;
 
--- Safe public view exposing ONLY non-sensitive center directory info
 create or replace view public.public_centers_view as
 select
   id,
