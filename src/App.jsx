@@ -1,8 +1,22 @@
 import { Routes, Route, Link } from 'react-router-dom';
-import { Droplets, ShieldCheck, MapPin, Building2, HeartHandshake } from 'lucide-react';
-import { isSupabaseConfigured } from './lib/supabase';
+import {
+  Droplets,
+  ShieldCheck,
+  MapPin,
+  Building2,
+  HeartHandshake,
+  LogIn,
+  UserPlus,
+} from 'lucide-react';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import Dashboard from './pages/Dashboard';
 
 function Home() {
+  const { user, profile, isSupabaseConfigured } = useAuth();
+
   return (
     <main className="container">
       <header className="hero">
@@ -17,6 +31,25 @@ function Home() {
           Open-source blood coordination platform rebuilt with React, Vite, Supabase
           (PostgreSQL + Auth + Realtime + RLS), and deployed on GitHub Pages.
         </p>
+
+        <div className="cta-row">
+          {user ? (
+            <Link to={`/${profile?.role || 'user'}`} className="btn primary">
+              <span>Go to Dashboard</span>
+            </Link>
+          ) : (
+            <>
+              <Link to="/login" className="btn primary">
+                <LogIn size={16} />
+                <span>Sign In</span>
+              </Link>
+              <Link to="/register" className="btn secondary">
+                <UserPlus size={16} />
+                <span>Create Account</span>
+              </Link>
+            </>
+          )}
+        </div>
 
         <div className="status-pill" data-ok={isSupabaseConfigured}>
           <ShieldCheck size={16} />
@@ -56,6 +89,7 @@ function Home() {
 }
 
 function StatusPage() {
+  const { isSupabaseConfigured } = useAuth();
   return (
     <main className="container">
       <div className="card" style={{ maxWidth: 640, margin: '64px auto' }}>
@@ -76,9 +110,37 @@ function StatusPage() {
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/status" element={<StatusPage />} />
-    </Routes>
+    <AuthProvider>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/status" element={<StatusPage />} />
+        <Route
+          path="/user"
+          element={
+            <ProtectedRoute allowedRoles={['user']}>
+              <Dashboard role="user" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/hospital"
+          element={
+            <ProtectedRoute allowedRoles={['hospital']}>
+              <Dashboard role="hospital" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/bank"
+          element={
+            <ProtectedRoute allowedRoles={['bank']}>
+              <Dashboard role="bank" />
+            </ProtectedRoute>
+          }
+        />
+      </Routes>
+    </AuthProvider>
   );
 }
