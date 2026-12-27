@@ -1306,15 +1306,16 @@ body:has(.auth-layout) {
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
 }
 
-/* ===== Generic Neutral UI: No Pills, No Red, Larger Controls ===== */
+/* ===== Modern Hospital UI: Clean White + Medical Blue + Selective Blood Red ===== */
 .us-shell {
-  background: #f8fafc !important;
+  background: #f4f7fb !important;
+  color: #1e293b !important;
 }
 
 .us-brand-mark {
-  background: #f1f5f9 !important;
-  color: #0f172a !important;
-  border-color: #cbd5e1 !important;
+  background: #fef2f2 !important;
+  color: #dc2626 !important;
+  border-color: #fecaca !important;
   border-radius: 8px !important;
 }
 
@@ -1322,13 +1323,19 @@ body:has(.auth-layout) {
   height: 42px !important;
   font-size: 0.92rem !important;
   border-radius: 8px !important;
-  color: #334155 !important;
+  color: #475569 !important;
+}
+
+.us-side-item:hover {
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
 }
 
 .us-side-item.is-active {
-  background: #0f172a !important;
-  color: #ffffff !important;
-  border-color: #0f172a !important;
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+  border-color: #bfdbfe !important;
+  font-weight: 600 !important;
 }
 
 .us-field input,
@@ -1338,25 +1345,27 @@ body:has(.auth-layout) {
   border-radius: 8px !important;
   font-size: 0.95rem !important;
   border: 1px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  color: #1e293b !important;
 }
 
 .us-field input:focus,
 .us-field select:focus,
 .form-input:focus {
-  border-color: #0f172a !important;
-  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08) !important;
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
 }
 
 .us-btn-primary,
 .nav-btn-primary,
 .btn-primary {
-  height: 48px !important;
+  height: 46px !important;
   padding: 0 22px !important;
-  font-size: 0.96rem !important;
+  font-size: 0.95rem !important;
   font-weight: 600 !important;
   border-radius: 8px !important;
-  background: #0f172a !important;
-  border: 1px solid #0f172a !important;
+  background: #2563eb !important;
+  border: 1px solid #2563eb !important;
   color: #ffffff !important;
   box-shadow: none !important;
 }
@@ -1364,8 +1373,8 @@ body:has(.auth-layout) {
 .us-btn-primary:hover,
 .nav-btn-primary:hover,
 .btn-primary:hover {
-  background: #1e293b !important;
-  border-color: #1e293b !important;
+  background: #1d4ed8 !important;
+  border-color: #1d4ed8 !important;
 }
 
 .us-btn-outline,
@@ -1384,30 +1393,66 @@ body:has(.auth-layout) {
   font-size: 0.88rem !important;
 }
 
+/* Donor Pass: crisp white with subtle blue top accent & red blood type */
 .us-signature-card {
-  background: #0f172a !important;
-  border: 1px solid #0f172a !important;
+  background: #ffffff !important;
+  color: #1e293b !important;
+  border: 1px solid #dbeafe !important;
+  border-top: 4px solid #2563eb !important;
   border-radius: 10px !important;
-  box-shadow: none !important;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.06) !important;
 }
 
+.us-signature-card::after {
+  display: none !important;
+}
+
+.us-sig-top {
+  color: #64748b !important;
+}
+
+.us-sig-type {
+  color: #dc2626 !important;
+}
+
+.us-sig-sub {
+  color: #475569 !important;
+}
+
+.us-sig-divider {
+  background: #e2e8f0 !important;
+}
+
+.us-sig-meta {
+  color: #64748b !important;
+}
+
+/* Selective red strictly for blood/urgent semantics */
 .us-type-chip.is-exact,
 .us-badge-urgent,
 .us-stock-cell.is-low {
-  background: #f1f5f9 !important;
-  border-color: #cbd5e1 !important;
-  color: #0f172a !important;
+  background: #fef2f2 !important;
+  border-color: #fecaca !important;
+  color: #dc2626 !important;
   border-radius: 6px !important;
 }
 
 .us-inline-link,
 .bloodsync-footer a {
-  color: #0f172a !important;
+  color: #2563eb !important;
+  text-decoration: none !important;
+  font-weight: 500 !important;
+}
+
+.us-inline-link:hover,
+.bloodsync-footer a:hover {
   text-decoration: underline !important;
 }
 
 .us-panel {
   border-radius: 10px !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
 }
 
 /* Global Skeleton Shimmer Loading */
