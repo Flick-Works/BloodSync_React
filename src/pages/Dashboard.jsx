@@ -368,12 +368,11 @@ export default function Dashboard({ role }) {
             <h1>Welcome, {displayName}</h1>
             <p>{ROLE_TITLES[role] || 'Connected to BloodSync.'}</p>
           </div>
-          <div className="dashboard-status">
-            <span></span>
-            {urgentPendingCount > 0
-              ? `🚨 ${urgentPendingCount} Urgent Pending`
-              : `Live · ${SEED_CENTERS.length} Gujarat Centers`}
-          </div>
+          {urgentPendingCount > 0 && role === 'bank' && (
+            <div className="dashboard-status">
+              <span></span> 🚨 {urgentPendingCount} Urgent Pending
+            </div>
+          )}
         </div>
 
         {notice && (
