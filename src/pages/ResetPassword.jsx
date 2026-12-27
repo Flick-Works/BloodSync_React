@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Droplet } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import Footer from '../components/Footer';
 
@@ -31,7 +32,7 @@ export default function ResetPassword() {
     try {
       const { error: err } = await supabase.auth.updateUser({ password });
       if (err) throw err;
-      setMessage('Password updated successfully! Redirecting to Sign In...');
+      setMessage('Password updated successfully. Redirecting to sign in...');
       setTimeout(() => navigate('/login'), 1500);
     } catch (err) {
       setError(err.message || 'Could not update password. Open the link from your email again.');
@@ -41,85 +42,67 @@ export default function ResetPassword() {
   }
 
   return (
-    <>
-      <nav className="navbar">
-        <Link to="/" className="navbar-brand">
-          <div className="logo">🩸</div>
-          BloodSync
-        </Link>
-      </nav>
-
-      <div className="auth-wrapper">
-        <div className="auth-layout animate-in">
-          <aside className="auth-aside">
-            <div className="auth-aside-brand">
-              <span>🩸</span> BloodSync
-            </div>
-            <div className="auth-aside-copy">
-              <h2>Choose a strong new password.</h2>
-              <p>Keep your donor, hospital, or blood bank account secure.</p>
-            </div>
-            <div className="auth-aside-note">
-              <strong>Protected</strong>
-              <span>End-to-end hashed by Supabase Auth.</span>
-            </div>
-          </aside>
-
-          <div className="auth-card">
-            <div className="auth-header">
-              <h1>Reset Password</h1>
-              <p>Set a new password for your account.</p>
-            </div>
-            <div className="auth-body">
-              {error && <div className="error-msg">{error}</div>}
-              {message && (
-                <div
-                  className="error-msg"
-                  style={{
-                    background: 'var(--success-bg)',
-                    color: 'var(--success)',
-                    borderColor: 'var(--success-border)',
-                  }}
-                >
-                  {message}
-                </div>
-              )}
-              <form onSubmit={handleSubmit}>
-                <div className="form-group">
-                  <label className="form-label">New Password</label>
-                  <input
-                    type="password"
-                    className="form-input"
-                    minLength={6}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label">Confirm Password</label>
-                  <input
-                    type="password"
-                    className="form-input"
-                    minLength={6}
-                    value={confirm}
-                    onChange={(e) => setConfirm(e.target.value)}
-                    required
-                  />
-                </div>
-                <button type="submit" className="btn btn-primary" disabled={submitting}>
-                  {submitting ? 'Updating...' : 'Update Password'}
-                </button>
-              </form>
-            </div>
-            <div className="auth-footer">
-              <Link to="/login">← Back to Sign In</Link>
-            </div>
-          </div>
+    <div className="lp-shell">
+      <header className="lp-header">
+        <div className="lp-header-inner">
+          <Link to="/" className="lp-brand">
+            <span className="us-brand-mark">
+              <Droplet size={16} strokeWidth={1.75} />
+            </span>
+            <span>BloodSync</span>
+          </Link>
         </div>
-      </div>
+      </header>
+
+      <main className="au-main">
+        <div className="au-card">
+          <div className="au-head">
+            <h1>Set a new password</h1>
+            <p>Choose a strong password for your BloodSync account.</p>
+          </div>
+
+          {error && <div className="au-alert is-error">{error}</div>}
+          {message && <div className="au-alert is-success">{message}</div>}
+
+          <form onSubmit={handleSubmit} className="au-form">
+            <label className="au-field">
+              <span>New password</span>
+              <input
+                type="password"
+                minLength={6}
+                placeholder="Minimum 6 characters"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </label>
+
+            <label className="au-field">
+              <span>Confirm password</span>
+              <input
+                type="password"
+                minLength={6}
+                placeholder="Re-enter password"
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
+                required
+              />
+            </label>
+
+            <button type="submit" className="lp-btn-primary lp-btn-lg au-submit" disabled={submitting}>
+              {submitting ? 'Updating...' : 'Update password'}
+            </button>
+          </form>
+
+          <p className="au-foot">
+            <Link to="/login" className="au-link">
+              Back to sign in
+            </Link>
+          </p>
+        </div>
+      </main>
 
       <Footer />
-    </>
+    </div>
   );
 }
