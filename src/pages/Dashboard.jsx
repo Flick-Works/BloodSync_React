@@ -353,8 +353,8 @@ export default function Dashboard({ role }) {
   }
 
   async function handleLogout() {
-    await signOut();
     navigate('/', { replace: true });
+    await signOut();
   }
 
   const tabs =
