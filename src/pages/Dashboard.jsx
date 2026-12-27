@@ -225,6 +225,16 @@ export default function Dashboard({ role }) {
     (r) => r.is_urgent && r.status === 'pending'
   ).length;
 
+  // Play repeating siren ONLY in the Blood Bank portal while urgent pending requests exist
+  useEffect(() => {
+    if (role !== 'bank' || urgentPendingCount === 0) return;
+    playUrgentSiren();
+    const sirenTimer = setInterval(() => {
+      playUrgentSiren();
+    }, 3000);
+    return () => clearInterval(sirenTimer);
+  }, [role, urgentPendingCount]);
+
   function pushNotification(subject, message, type = 'in_app') {
     setNotifications((prev) => [
       { id: Date.now() + Math.random(), subject, message, type, created_at: new Date().toISOString() },
@@ -284,7 +294,6 @@ export default function Dashboard({ role }) {
       `${entry.requester_name} requested ${entry.units} unit(s) of ${entry.blood_type} (${entry.location_address}).`,
       entry.is_urgent ? 'emergency' : 'in_app'
     );
-    if (entry.is_urgent) playUrgentSiren();
     flash(`Request submitted for ${entry.units} unit(s) of ${entry.blood_type}.`);
     setActiveTab('activity');
   }
