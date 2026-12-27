@@ -71,12 +71,12 @@ export default function Dashboard({ role }) {
   const { user, profile, signOut } = useAuth();
   const navigate = useNavigate();
 
-  const defaultTab = role === 'bank' ? 'overview' : role === 'hospital' ? 'request' : 'donate';
+  const defaultTab = role === 'bank' ? 'overview' : 'request';
   const [activeTab, setActiveTab] = useState(defaultTab);
   const [notice, setNotice] = useState('');
 
   useEffect(() => {
-    setActiveTab(role === 'bank' ? 'overview' : role === 'hospital' ? 'request' : 'donate');
+    setActiveTab(role === 'bank' ? 'overview' : 'request');
   }, [role]);
 
   const [liveDonations, setLiveDonations] = useState([]);
@@ -347,8 +347,8 @@ export default function Dashboard({ role }) {
           { id: 'notifications', label: `Alerts (${notifications.length})`, icon: Bell },
         ]
       : [
-          { id: 'donate', label: 'Donate', icon: Heart },
           { id: 'request', label: 'Request', icon: AlertCircle },
+          { id: 'donate', label: 'Donate', icon: Heart },
           { id: 'activity', label: `Activity (${allRequests.length + allDonations.length})`, icon: List },
           { id: 'notifications', label: `Alerts (${notifications.length})`, icon: Bell },
         ];
