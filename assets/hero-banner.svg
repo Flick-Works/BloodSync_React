@@ -47,5 +47,5 @@
   <!-- Right ECG line & cards -->
   <path d="M840 165 H915 L932 135 L952 200 L974 105 L996 185 L1012 165 H1128" stroke="#60a5fa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
   <circle cx="974" cy="105" r="5" fill="#ef4444"/>
-  <text x="1128" y="248" text-anchor="end" fill="rgba(255,255,255,0.6)" font-family="Inter, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="500">by Vansh · @Flick-Works</text>
+  <text x="1128" y="248" text-anchor="end" fill="rgba(255,255,255,0.6)" font-family="Inter, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="500">by Vansh · @Vansh-Patel31</text>
 </svg>

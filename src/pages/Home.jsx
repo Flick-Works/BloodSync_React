@@ -191,12 +191,12 @@ export default function Home() {
         </div>
 
         <a
-          href="https://github.com/Flick-Works"
+          href="https://github.com/Vansh-Patel31"
           target="_blank"
           rel="noopener noreferrer"
           className="lp-hero-credit"
         >
-          @Flick-Works
+          @Vansh-Patel31
         </a>
       </section>
 
@@ -330,11 +330,11 @@ export default function Home() {
           </span>
           <span>&middot;</span>
           <a
-            href="https://github.com/Flick-Works"
+            href="https://github.com/Vansh-Patel31"
             target="_blank"
             rel="noopener noreferrer"
           >
-            GitHub @Flick-Works
+            GitHub @Vansh-Patel31
           </a>
           <span>&middot;</span>
           <a

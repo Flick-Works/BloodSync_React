@@ -7,11 +7,11 @@ export default function Footer() {
         </span>
         <span>&middot;</span>
         <a
-          href="https://github.com/Flick-Works"
+          href="https://github.com/Vansh-Patel31"
           target="_blank"
           rel="noopener noreferrer"
         >
-          GitHub @Flick-Works
+          GitHub @Vansh-Patel31
         </a>
       </div>
     </footer>

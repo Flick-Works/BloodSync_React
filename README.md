@@ -4,7 +4,7 @@
 
 <div align="center">
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-2563eb?style=for-the-badge&logo=github)](https://flick-works.github.io/BloodSync_React/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-2563eb?style=for-the-badge&logo=github)](https://vansh-patel31.github.io/BloodSync_React/)
 [![React](https://img.shields.io/badge/React-19-61dafb?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-6-646cff?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Auth-3ecf8e?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
@@ -13,7 +13,7 @@
 
 **A modern, 100% free, open-source platform connecting blood donors, hospitals, and blood banks in real time.**
 
-[Live Demo](https://flick-works.github.io/BloodSync_React/) •
+[Live Demo](https://vansh-patel31.github.io/BloodSync_React/) •
 [Features](#-features) •
 [Architecture](#-system-architecture) •
 [Compatibility](#-blood-compatibility-matrix) •
@@ -173,7 +173,7 @@ BloodSync_React/
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/Flick-Works/BloodSync_React.git
+git clone https://github.com/Vansh-Patel31/BloodSync_React.git
 cd BloodSync_React
 
 # 2. Install dependencies
@@ -213,14 +213,14 @@ After creating these test accounts in your Supabase project (and promoting `bank
 ## 🐘 PHP + MySQL Version
 
 Prefer the classic **PHP + MySQL (XAMPP)** edition? Check out the original repository:
-- **Repository:** [Flick-Works/Vansh_BloodSync](https://github.com/Flick-Works/Vansh_BloodSync)
+- **Repository:** [Vansh-Patel31/Vansh_BloodSync](https://github.com/Vansh-Patel31/Vansh_BloodSync)
 
 ---
 
 ## 👤 Author
 
 **Vansh**
-- GitHub: [@Flick-Works](https://github.com/Flick-Works)
+- GitHub: [@Vansh-Patel31](https://github.com/Vansh-Patel31)
 - Instagram: [@vansh._.patel31](https://instagram.com/vansh._.patel31)
 
 ---
